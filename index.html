@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AngklungGesture — Angklung Interaktif Berbasis Gestur Tangan dan Suara</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">🎋</span>
+    <div>
+      <h1>AngklungGesture</h1>
+      <p class="sub">Angklung interaktif berbasis gestur tangan dan suara</p>
+    </div>
+  </div>
+  <dl class="chips">
+    <div class="chip"><dt>FPS</dt><dd id="fps">--</dd></div>
+    <div class="chip"><dt>Latensi proses</dt><dd id="latency">--</dd></div>
+    <div class="chip"><dt>Ketukan</dt><dd id="hitCount">0</dd></div>
+    <div class="chip wide"><dt>Status</dt><dd id="statusLine">menunggu izin</dd></div>
+  </dl>
+</header>
+
+<main>
+  <section class="stage-wrap">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="stage"></canvas>
+    <div id="recBadge" class="rec-badge" hidden>● merekam</div>
+
+    <div class="hand-notes">
+      <span class="note-pill" id="noteLeft">tangan kiri: --</span>
+      <span class="note-pill" id="noteRight">tangan kanan: --</span>
+    </div>
+
+    <div class="controls">
+      <div class="rec-format" id="recFormatGroup" role="group" aria-labelledby="recFormatLabel">
+        <span id="recFormatLabel" class="rec-format-label">Format rekaman:</span>
+        <label class="rec-opt">
+          <input type="radio" name="recFormat" value="mp4" checked>
+          <span>MP4</span>
+        </label>
+        <label class="rec-opt">
+          <input type="radio" name="recFormat" value="webm">
+          <span>WebM</span>
+        </label>
+        <span id="recFormatNote" class="rec-format-note">H.264 + AAC, bisa diputar di HP dan WhatsApp.</span>
+      </div>
+
+      <button id="btnStart" class="primary">Nyalakan kamera &amp; mikrofon</button>
+      <button id="btnStop" disabled>Berhenti</button>
+      <button id="btnRec" disabled>Rekam</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Cara main</h2>
+    <table class="effects">
+      <thead>
+        <tr><th>Efek</th><th>Pemicu</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Angklung bambu virtual menempel di pergelangan tangan</td>
+          <td>Posisi tangan (landmark 21 titik). Tangan kiri 1&ndash;4 jari memilih Do, Re, Mi, Fa. Tangan kanan 1&ndash;4 jari memilih Sol, La, Si, Do'. 0 jari berarti tangan itu bisu, 5 jari berarti nada terakhir dipertahankan.</td>
+        </tr>
+        <tr>
+          <td>Bunyi getaran angklung (tremolo) + partikel not balok</td>
+          <td>Goyangkan tangan mendatar. Setiap kali arah goyangan berbalik, satu ketukan dibunyikan sesuai nada tangan itu.</td>
+        </tr>
+        <tr>
+          <td>Gema panggung + visualizer bambu di bawah layar</td>
+          <td>Suara vokal atau senandung ke mikrofon. Batang visualizer bergerak mengikuti spektrum dan kekerasan suara.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="hint">
+      Duduk sekitar satu lengan dari kamera, cahaya dari depan. Kedua tangan terlihat penuh
+      sampai pergelangan. Untuk rekaman, pakai <strong>headphone</strong>: aplikasi ini
+      sengaja tidak mengirim mikrofon ke speaker agar tidak terjadi lengkingan.
+    </p>
+
+    <p id="setupNote" class="setup" hidden>
+      Halaman harus dibuka lewat <code>https://</code> atau <code>http://localhost</code>.
+      Membuka berkas langsung (<code>file://</code>) membuat browser menolak akses kamera.
+      Di Windows, jalankan <code>jalankan-lokal.bat</code> yang ada di folder ini.
+    </p>
+
+    <p class="privacy">
+      Privasi: gambar dan suara diproses sepenuhnya di perangkat kamu. Tidak ada frame
+      yang dikirim ke server. Rekaman hanya dibuat saat kamu menekan tombol Rekam, dan
+      berkasnya langsung diunduh ke perangkatmu.
+    </p>
+
+    <p class="credit">
+      Bunyi angklung: sampel &ldquo;Bandung angklung vib&rdquo; karya <strong>Parking Sun</strong>
+      (Freesound), melalui repositori
+      <a href="https://github.com/Koomet/angklung" target="_blank" rel="noopener">Koomet/angklung</a>,
+      lisensi
+      <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.
+      Berkas diganti nama, disesuaikan nadanya ke C mayor, dan diseragamkan kenyaringannya.
+      Pengenalan tangan: MediaPipe HandLandmarker (Google, Apache-2.0).
+    </p>
+
+    <!--
+      Penanda versi. Gunanya untuk memastikan halaman yang sedang dibuka memang
+      versi terbaru, bukan sisa dari server atau cache lama.
+
+      Cara pakai: cocokkan nomor versi dan jam "dimuat" dengan yang seharusnya.
+      Kalau jamnya tidak berubah setelah halaman di-refresh, berarti halaman
+      masih dari cache. Kalau nomor versinya lebih kecil dari yang dijanjikan,
+      berarti server lama masih hidup di port itu.
+
+      Nomor versi diambil dari CONFIG.versi di js/config.js, jadi tidak perlu
+      diubah di dua tempat. Hash commit sengaja TIDAK dipakai, karena hash
+      berubah setiap kali riwayat dibangun ulang dan penandanya jadi salah.
+    -->
+    <p class="versi">
+      Versi <strong id="versiApp">-</strong>
+      &middot; dimuat <span id="versiWaktu">-</span>
+      &middot; <span id="versiPort">-</span>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>IF25-40305 Sistem Teknologi Multimedia &middot; Tugas Besar &middot;
+    Muhammad Fadhilah Akbar (123140003), Muhammad Fajri Firdaus (123140050),
+    Muhammad Piela Nugraha (123140200)</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
