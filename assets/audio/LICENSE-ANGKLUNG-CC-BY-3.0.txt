@@ -1,0 +1,17 @@
+Angklung Audio Samples License & Attribution
+
+Source: Koomet/angklung repository (Parking Sun on Freesound)
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+URL: https://creativecommons.org/licenses/by/3.0/
+
+Files:
+- do.wav (originally c4.wav, 61,516 bytes)
+- re.wav (originally d4.wav, 111,850 bytes)
+- mi.wav (originally e4.wav, 78,516 bytes)
+- fa.wav (originally f4.wav, 88,320 bytes)
+- sol.wav (originally g4.wav, 62,828 bytes)
+- la.wav (originally a4.wav, 79,924 bytes)
+- si.wav (originally b4.wav, 109,890 bytes)
+- do_high.wav (originally c5.wav, 109,840 bytes)
+
+Changes made: Renamed to standard solfege filenames (do, re, mi, fa, sol, la, si, do_high) matching zone indices 0-7.
