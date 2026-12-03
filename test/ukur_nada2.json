@@ -1,0 +1,212 @@
+[
+  {
+    "file": "47790002-angklung-a-3-116-279376.mp3",
+    "duration": 2.14,
+    "freq": 476.4,
+    "note": "A#4",
+    "cents": 38,
+    "hs": 1.157,
+    "stable": true,
+    "votes": [
+      "A#4",
+      "A#4",
+      "A#4",
+      "A#4"
+    ]
+  },
+  {
+    "file": "47790002-angklung-a-3-85-279377.mp3",
+    "duration": 1.49,
+    "freq": 879.1,
+    "note": "A5",
+    "cents": -2,
+    "hs": 1.02,
+    "stable": false,
+    "votes": [
+      "A4",
+      "A5",
+      "A5",
+      "A5"
+    ]
+  },
+  {
+    "file": "47790002-angklung-a-3-87-279379.mp3",
+    "duration": 1.46,
+    "freq": 974.4,
+    "note": "B5",
+    "cents": -24,
+    "hs": 1.095,
+    "stable": true,
+    "votes": [
+      "B5",
+      "B5",
+      "B5",
+      "B5"
+    ]
+  },
+  {
+    "file": "47790002-angklung-a-4-133-279380.mp3",
+    "duration": 1.88,
+    "freq": 934.0,
+    "note": "A#5",
+    "cents": 3,
+    "hs": 1.291,
+    "stable": false,
+    "votes": [
+      "A#5",
+      "A#5",
+      "A#5",
+      "A#6"
+    ]
+  },
+  {
+    "file": "47790002-angklung-b-4-97-279381.mp3",
+    "duration": 2.56,
+    "freq": 1004.0,
+    "note": "B5",
+    "cents": 28,
+    "hs": 1.345,
+    "stable": true,
+    "votes": [
+      "B5",
+      "B5",
+      "B5",
+      "B5"
+    ]
+  },
+  {
+    "file": "47790002-angklung-c-5-87-279382.mp3",
+    "duration": 2.14,
+    "freq": 1059.4,
+    "note": "C6",
+    "cents": 21,
+    "hs": 1.021,
+    "stable": true,
+    "votes": [
+      "C6",
+      "C6",
+      "C6",
+      "C6"
+    ]
+  },
+  {
+    "file": "47790002-angklung-c-5-97-279383.mp3",
+    "duration": 1.31,
+    "freq": 1057.8,
+    "note": "C6",
+    "cents": 19,
+    "hs": 1.117,
+    "stable": true,
+    "votes": [
+      "C6",
+      "C6",
+      "C6",
+      "C6"
+    ]
+  },
+  {
+    "file": "47790002-angklung-d-4-95-279384.mp3",
+    "duration": 1.93,
+    "freq": 591.4,
+    "note": "D5",
+    "cents": 12,
+    "hs": 1.258,
+    "stable": false,
+    "votes": [
+      "D6",
+      "D6",
+      "D5",
+      "D6"
+    ]
+  },
+  {
+    "file": "47790002-angklung-d-5-113-279385.mp3",
+    "duration": 2.17,
+    "freq": 1191.1,
+    "note": "D6",
+    "cents": 24,
+    "hs": 1.282,
+    "stable": true,
+    "votes": [
+      "D6",
+      "D6",
+      "D6",
+      "D6"
+    ]
+  },
+  {
+    "file": "47790002-angklung-e-4-135-279386.mp3",
+    "duration": 1.83,
+    "freq": 659.1,
+    "note": "E5",
+    "cents": 0,
+    "hs": 1.116,
+    "stable": false,
+    "votes": [
+      "E5",
+      "E6",
+      "E5",
+      "E6"
+    ]
+  },
+  {
+    "file": "47790002-angklung-f-4-120-279387.mp3",
+    "duration": 2.04,
+    "freq": 696.9,
+    "note": "F5",
+    "cents": -4,
+    "hs": 1.425,
+    "stable": true,
+    "votes": [
+      "F5",
+      "F5",
+      "F5",
+      "F5"
+    ]
+  },
+  {
+    "file": "47790002-angklung-f-4-97-279388.mp3",
+    "duration": 2.51,
+    "freq": 739.6,
+    "note": "F#5",
+    "cents": -1,
+    "hs": 1.192,
+    "stable": true,
+    "votes": [
+      "F#5",
+      "F#5",
+      "F#5",
+      "F#5"
+    ]
+  },
+  {
+    "file": "47790002-angklung-g-3-104-279389.mp3",
+    "duration": 2.38,
+    "freq": 777.4,
+    "note": "G5",
+    "cents": -15,
+    "hs": 1.02,
+    "stable": true,
+    "votes": [
+      "G5",
+      "G5",
+      "G5",
+      "G5"
+    ]
+  },
+  {
+    "file": "47790002-angklung-g-4-85-279390.mp3",
+    "duration": 2.87,
+    "freq": 791.3,
+    "note": "G5",
+    "cents": 16,
+    "hs": 1.458,
+    "stable": true,
+    "votes": [
+      "G5",
+      "G5",
+      "G5",
+      "G5"
+    ]
+  }
+]

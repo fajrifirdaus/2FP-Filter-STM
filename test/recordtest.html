@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uji AngklungGesture — rekaman kanvas + suara</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 14px/1.5 "Segoe UI", system-ui, sans-serif; background: #0e1210; color: #e8efe6; padding: 20px; }
+  h1 { font-size: 18px; }
+  pre { background: #161c18; border: 1px solid #2c362e; border-radius: 10px; padding: 12px; white-space: pre-wrap; }
+  canvas { border: 1px solid #2c362e; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>Uji rekaman: kanvas bergerak + nada angklung menjadi satu berkas bersuara</h1>
+<p>
+  Halaman ini menggambar pola bergerak ke kanvas, membunyikan nada angklung lewat
+  graf audio yang sama dengan aplikasi, merekamnya dengan <code>Recorder</code>,
+  lalu memeriksa berkas hasilnya: ada gambar, ada suara, dan durasinya masuk akal.
+  Klik halaman dulu supaya AudioContext diizinkan berbunyi.
+</p>
+<canvas id="stage" width="480" height="360"></canvas>
+<pre id="out">menunggu klik…</pre>
+
+<script type="module">
+import { AudioFx } from '../js/audio_fx.js';
+import { Recorder } from '../js/recorder.js';
+
+const APP_BASE = new URL('../', document.baseURI).href;
+const lines = [];
+let bad = 0;
+const out = document.getElementById('out');
+
+function say(text, ok) {
+  if (!ok) bad += 1;
+  lines.push(`${ok ? 'OK   ' : 'GAGAL'} ${text}`);
+  out.textContent = lines.join('\n');
+}
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+let frame = 0;
+
+function paint() {
+  frame += 1;
+  ctx.fillStyle = `hsl(${(frame * 5) % 360}, 45%, 16%)`;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = `hsl(${(frame * 5 + 120) % 360}, 80%, 62%)`;
+  ctx.beginPath();
+  ctx.arc(canvas.width / 2, canvas.height / 2, 40 + 18 * Math.sin(frame / 8), 0, Math.PI * 2);
+  ctx.fill();
+  requestAnimationFrame(paint);
+}
+
+async function run() {
+  paint();
+  const audio = new AudioFx({ base: APP_BASE });
+  await audio.init();
+  await audio.resume();
+  say(`AudioContext: ${audio.ctx.state}`, audio.ctx.state === 'running');
+  say(`berkas nada termuat: ${audio.samples.size}`, audio.samples.size === 8);
+  say(`mode suara: ${audio.mode}`, audio.mode === 'sample');
+
+  const rec = new Recorder(canvas, { fps: 30 });
+  const started = rec.start(audio.recordStream);
+  say(`MediaRecorder mulai: ${JSON.stringify(started)}`, started.ok === true);
+
+  // Bunyikan empat nada selama sekitar tiga detik.
+  for (const idx of [0, 2, 4, 7]) {
+    audio.playNote(idx, 1);
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  const midChunks = rec.chunks.length;
+  say(`potongan data selama merekam: ${midChunks}`, midChunks > 0);
+
+  const res = await rec.stop();
+  say(`berkas jadi: ${res.size} byte, ${res.seconds.toFixed(1)} s, ${res.mime}`, res.size > 20000);
+  say(`dilaporkan bersuara: ${res.hasAudio}`, res.hasAudio === true);
+
+  // Kirim berkas ke server pemeriksa supaya ffprobe bisa memastikan isinya,
+  // bukan cuma ukurannya. Tanpa ini, "bersuara" hanya laporan diri halaman.
+  try {
+    const blob = await (await fetch(res.url)).blob();
+    const up = await fetch('http://127.0.0.1:8018/upload', { method: 'POST', body: blob });
+    const txt = await up.text();
+    say(`berkas dikirim ke pemeriksa: ${txt}`, up.ok === true);
+  } catch (e) {
+    say(`gagal mengirim berkas ke pemeriksa: ${e.message}`, false);
+  }
+
+  // Periksa isi berkas: buka sebagai video dan lihat apakah ada jejak audio.
+  const v = document.createElement('video');
+  v.src = res.url;
+  v.muted = true;
+  await new Promise((resolve) => {
+    v.onloadedmetadata = resolve;
+    v.onerror = resolve;
+    setTimeout(resolve, 4000);
+  });
+  say(`resolusi gambar: ${v.videoWidth} x ${v.videoHeight}`, v.videoWidth === canvas.width);
+
+  const stream = v.captureStream ? v.captureStream() : null;
+  const audioTracks = stream ? stream.getAudioTracks().length : 0;
+  say(`jejak audio di dalam berkas: ${audioTracks}`, audioTracks >= 1);
+
+  lines.push('');
+  lines.push(bad === 0 ? 'SEMUA LULUS' : `${bad} PEMERIKSAAN GAGAL`);
+  out.textContent = lines.join('\n');
+  window.__result = { bad, lines, size: res.size, hasAudio: res.hasAudio };
+}
+
+document.addEventListener('pointerdown', () => {
+  if (window.__started) return;
+  window.__started = true;
+  out.textContent = 'menjalankan…';
+  run().catch((e) => {
+    out.textContent = `error: ${e.message}`;
+    window.__result = { bad: 1, lines: [e.message] };
+  });
+}, { once: true });
+</script>
+</body>
+</html>

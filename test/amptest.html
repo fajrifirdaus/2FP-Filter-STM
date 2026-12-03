@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uji sebaran amplitudo ayunan (satuan relatif lebar tangan)</title>
+<link rel="icon" href="data:,">
+<style>body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:#0e1210;color:#e8efe6;padding:20px}pre{background:#161c18;border:1px solid #2c362e;border-radius:10px;padding:12px;white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Sebaran amplitudo ayunan yang sebenarnya</h1>
+<p>
+  Sebelum menyetel rentang kenyaringan, saya perlu tahu angka amplitudo nyata
+  dalam satuan yang dipakai kode, yaitu pergeseran pergelangan dibagi lebar
+  tangan. Halaman ini melaporkan angka itu untuk beberapa besar ayunan.
+</p>
+<pre id="out">menghitung…</pre>
+
+<script type="module">
+import { GestureEngine } from '../js/gesture.js';
+
+const out = document.getElementById('out');
+const lines = [];
+const say = (t) => {
+  lines.push(t);
+  out.textContent = lines.join('\n');
+};
+
+function hand(up) {
+  const wrist = { x: 0.5, y: 0.8 };
+  const knuckles = [
+    { x: 0.42, y: 0.62 }, { x: 0.46, y: 0.585 }, { x: 0.5, y: 0.575 },
+    { x: 0.54, y: 0.585 }, { x: 0.58, y: 0.62 },
+  ];
+  const seg = [0.105, 0.075, 0.045];
+  const thumbSeg = [0.075, 0.05, 0.04];
+  const lm = [wrist];
+  for (let f = 0; f < 5; f += 1) {
+    const b = knuckles[f];
+    lm.push({ x: b.x, y: b.y });
+    const ux = b.x - wrist.x;
+    const uy = b.y - wrist.y;
+    const len = Math.hypot(ux, uy) || 1;
+    let dx = ux / len;
+    let dy = uy / len;
+    const s = f === 0 ? thumbSeg : seg;
+    const turn = f === 0 ? 0.55 : 1.15;
+    const extended = f <= up;
+    let px = b.x;
+    let py = b.y;
+    for (let k = 0; k < 3; k += 1) {
+      if (!extended) {
+        const a = (turn * (k + 1)) / 3;
+        const c = Math.cos(a);
+        const si = Math.sin(a);
+        const nx = dx * c - dy * si;
+        const ny = dx * si + dy * c;
+        dx = nx; dy = ny;
+        px += dx * s[k] * 0.5;
+        py += dy * s[k] * 0.5;
+      } else {
+        px += dx * s[k];
+        py += dy * s[k];
+      }
+      lm.push({ x: px, y: py });
+    }
+  }
+  return lm;
+}
+
+/** Mengumpulkan amplitudo tiap ketukan untuk satu besar ayunan. */
+function amps(ampPixels, hz = 3, fps = 24) {
+  const engine = new GestureEngine();
+  const dt = 1000 / fps;
+  const a = [];
+  let size = 0;
+  for (let i = 0; i <= Math.round(2000 / dt); i += 1) {
+    const t = 1000 + i * dt;
+    const dx = ampPixels * Math.sin((2 * Math.PI * hz * (t - 1000)) / 1000);
+    const lm = hand(2).map((p) => ({ x: p.x + dx, y: p.y }));
+    const res = engine.update([{ side: 'Left', lm, score: 0.9 }], t);
+    size = engine.sides.Left.size;
+    // Amplitudo hanya tersedia lewat detector internal; hitung dari riwayat.
+    const buf = engine.sides.Left.shake.buf;
+    if (buf.length > 2) {
+      let mn = Infinity;
+      let mx = -Infinity;
+      for (const p of buf) {
+        if (p.x < mn) mn = p.x;
+        if (p.x > mx) mx = p.x;
+      }
+      a.push(mx - mn);
+    }
+  }
+  return { amps: a, size };
+}
+
+say('Perhatikan: amplitudo diukur dalam satuan "pergeseran dibagi lebar tangan".');
+say('Lebar tangan pada model ini kira-kira 0,14 satuan gambar.');
+say('');
+say('ayunan (satuan gambar)   amplitudo rata-rata   amplitudo maks   lebar tangan');
+
+for (const ampPx of [0.02, 0.04, 0.06, 0.09, 0.12, 0.18, 0.25, 0.35]) {
+  const r = amps(ampPx);
+  if (!r.amps.length) {
+    say(`${ampPx.toFixed(2)}   tidak ada data`);
+    continue;
+  }
+  const avg = r.amps.reduce((x, y) => x + y, 0) / r.amps.length;
+  const mx = Math.max(...r.amps);
+  say(`${ampPx.toFixed(2).padStart(20)}   ${avg.toFixed(2).padStart(18)}   ${mx.toFixed(2).padStart(14)}   ${r.size.toFixed(3)}`);
+}
+
+say('');
+say('Ambang saat ini (minPeakToPeak) = 0,12 dalam satuan yang sama.');
+say('Kalau amplitudo nyata jauh di atas 0,12 bahkan untuk ayunan kecil, maka');
+say('norm = (amplitudo - 0,12)/0,12 selalu jenuh dan semua ketukan jadi sama keras.');
+</script>
+</body>
+</html>
