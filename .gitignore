@@ -1,0 +1,26 @@
+# Hasil uji dan rekaman: bisa dibuat ulang, tidak perlu masuk repo
+test/out/
+test/fixtures/hands.jpg
+
+# Berkas sementara Python
+__pycache__/
+*.pyc
+
+# Berkas sistem
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Berkas editor
+.vscode/
+.idea/
+*.swp
+
+# Berkas audio mentah: sudah diolah, dan berkas aslinya berisiko lisensi
+assets/audio/_mentah/
+assets/audio/_sumber_pixabay/
+assets/audio/_sumber_lama/
+
+# Arsip
+*.zip
+*.7z
