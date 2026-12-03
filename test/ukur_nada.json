@@ -1,0 +1,138 @@
+[
+  {
+    "file": "47790002-angklung-a-3-116-279376.mp3",
+    "duration": 2.142,
+    "freq": 453.9,
+    "note": "A#4",
+    "cents": -46.0,
+    "clarity": 0.824
+  },
+  {
+    "file": "47790002-angklung-a-3-85-279377.mp3",
+    "duration": 1.489,
+    "freq": 439.3,
+    "note": "A4",
+    "cents": -2.7,
+    "clarity": 0.889
+  },
+  {
+    "file": "47790002-angklung-a-3-87-279379.mp3",
+    "duration": 1.463,
+    "freq": 123.0,
+    "note": "B2",
+    "cents": -7.1,
+    "clarity": 0.711
+  },
+  {
+    "file": "47790002-angklung-a-4-133-279380.mp3",
+    "duration": 1.881,
+    "freq": 940.7,
+    "note": "A#5",
+    "cents": 15.4,
+    "clarity": 0.972
+  },
+  {
+    "file": "47790002-angklung-b-4-97-279381.mp3",
+    "duration": 2.56,
+    "freq": 995.4,
+    "note": "B5",
+    "cents": 13.4,
+    "clarity": 0.888
+  },
+  {
+    "file": "47790002-angklung-c-5-87-279382.mp3",
+    "duration": 2.142,
+    "freq": 352.9,
+    "note": "F4",
+    "cents": 18.0,
+    "clarity": 0.859
+  },
+  {
+    "file": "47790002-angklung-c-5-97-279383.mp3",
+    "duration": 1.306,
+    "freq": 1073.0,
+    "note": "C6",
+    "cents": 43.3,
+    "clarity": 0.97
+  },
+  {
+    "file": "47790002-angklung-d-4-95-279384.mp3",
+    "duration": 1.933,
+    "freq": 295.8,
+    "note": "D4",
+    "cents": 12.6,
+    "clarity": 0.85
+  },
+  {
+    "file": "47790002-angklung-d-5-113-279385.mp3",
+    "duration": 2.168,
+    "freq": 1188.6,
+    "note": "D6",
+    "cents": 20.4,
+    "clarity": 0.936
+  },
+  {
+    "file": "47790002-angklung-e-4-135-279386.mp3",
+    "duration": 1.829,
+    "freq": 659.1,
+    "note": "E5",
+    "cents": -0.3,
+    "clarity": 0.96
+  },
+  {
+    "file": "47790002-angklung-f-4-120-279387.mp3",
+    "duration": 2.038,
+    "freq": 349.3,
+    "note": "F4",
+    "cents": 0.2,
+    "clarity": 0.856
+  },
+  {
+    "file": "47790002-angklung-f-4-97-279388.mp3",
+    "duration": 2.508,
+    "freq": 739.6,
+    "note": "F#5",
+    "cents": -0.8,
+    "clarity": 0.976
+  },
+  {
+    "file": "47790002-angklung-g-3-104-279389.mp3",
+    "duration": 2.377,
+    "freq": 388.5,
+    "note": "G4",
+    "cents": -15.5,
+    "clarity": 0.878
+  },
+  {
+    "file": "47790002-angklung-g-4-85-279390.mp3",
+    "duration": 2.873,
+    "freq": 789.9,
+    "note": "G5",
+    "cents": 13.0,
+    "clarity": 0.911
+  },
+  {
+    "file": "angklung_c.wav",
+    "duration": 0.8,
+    "freq": 524.6,
+    "note": "C5",
+    "cents": 4.5,
+    "clarity": 1.0
+  },
+  {
+    "file": "angklung_e.wav",
+    "duration": 0.809,
+    "freq": 658.5,
+    "note": "E5",
+    "cents": -2.0,
+    "clarity": 1.0
+  },
+  {
+    "file": "angklung_g.wav",
+    "duration": 0.8,
+    "freq": 783.1,
+    "note": "G5",
+    "cents": -2.0,
+    "clarity": 0.999
+  }
+]

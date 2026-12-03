@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uji AngklungGesture — gestur ke nada dan ketukan</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 14px/1.5 "Segoe UI", system-ui, sans-serif; background: #0e1210; color: #e8efe6; padding: 20px; }
+  h1 { font-size: 18px; }
+  pre { background: #161c18; border: 1px solid #2c362e; border-radius: 10px; padding: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Uji jalur gestur: jumlah jari → nada, goyangan → ketukan</h1>
+<p>
+  Halaman ini memberi <code>GestureEngine</code> rangkaian landmark tangan buatan
+  yang digoyang mendatar, lalu menghitung berapa ketukan yang keluar dan nada apa
+  yang terpilih. Tidak memakai kamera dan tidak membunyikan apa pun.
+</p>
+<pre id="out">menghitung…</pre>
+
+<script type="module">
+import { GestureEngine } from '../js/gesture.js';
+
+const lines = [];
+let bad = 0;
+const out = document.getElementById('out');
+
+function say(text, ok) {
+  if (!ok) bad += 1;
+  lines.push(`${ok ? 'OK   ' : 'GAGAL'} ${text}`);
+  out.textContent = lines.join('\n');
+}
+
+/**
+ * Merakit 21 landmark tangan. `up` = jumlah jari yang terentang (0..5).
+ * Jari yang tidak terentang dilipat ke dalam telapak.
+ */
+function hand(up) {
+  const wrist = { x: 0.5, y: 0.8 };
+  const knuckles = [
+    { x: 0.42, y: 0.62 },
+    { x: 0.46, y: 0.585 },
+    { x: 0.5, y: 0.575 },
+    { x: 0.54, y: 0.585 },
+    { x: 0.58, y: 0.62 },
+  ];
+  const seg = [0.105, 0.075, 0.045];
+  const thumbSeg = [0.075, 0.05, 0.04];
+  // Jempol mulai dari jari pertama yang dihitung? Tidak: jempol hanya ikut
+  // terentang bila `up` = 5, karena pengguna memakai 1..4 jari telunjuk..kelingking.
+  const lm = [wrist];
+  for (let f = 0; f < 5; f += 1) {
+    const b = knuckles[f];
+    lm.push({ x: b.x, y: b.y });
+    const ux = b.x - wrist.x;
+    const uy = b.y - wrist.y;
+    const len = Math.hypot(ux, uy) || 1;
+    let dx = ux / len;
+    let dy = uy / len;
+    const s = f === 0 ? thumbSeg : seg;
+    const turn = f === 0 ? 0.55 : 1.15;
+    const extended = f === 0 ? up >= 5 : f <= up;
+    let px = b.x;
+    let py = b.y;
+    for (let k = 0; k < 3; k += 1) {
+      if (!extended) {
+        const a = (turn * (k + 1)) / 3;
+        const c = Math.cos(a);
+        const si = Math.sin(a);
+        const nx = dx * c - dy * si;
+        const ny = dx * si + dy * c;
+        dx = nx;
+        dy = ny;
+        px += dx * s[k] * 0.5;
+        py += dy * s[k] * 0.5;
+      } else {
+        px += dx * s[k];
+        py += dy * s[k];
+      }
+      lm.push({ x: px, y: py });
+    }
+  }
+  return lm;
+}
+
+/** Menjalankan satu tangan yang digoyang 3 Hz selama 2 detik. */
+function runShake(up, side = 'Left', amp = 0.18, hz = 3) {
+  const engine = new GestureEngine();
+  const events = [];
+  const t0 = 1000;
+  for (let i = 0; i <= 60; i += 1) {
+    const t = t0 + i * 33;
+    const dx = amp * Math.sin((2 * Math.PI * hz * (t - t0)) / 1000);
+    const lm = hand(up).map((p) => ({ x: p.x + dx, y: p.y }));
+    const res = engine.update([{ side, lm, score: 0.9 }], t);
+    for (const e of res.events) events.push(e);
+  }
+  return { events, state: engine.sides[side] };
+}
+
+// 1. Tangan tenang: tidak boleh ada ketukan.
+{
+  const engine = new GestureEngine();
+  let hits = 0;
+  for (let i = 0; i <= 60; i += 1) {
+    const t = 1000 + i * 33;
+    const lm = hand(2);
+    hits += engine.update([{ side: 'Left', lm, score: 0.9 }], t).events.length;
+  }
+  say(`tangan tenang (2 jari, tanpa goyangan): ${hits} ketukan`, hits === 0);
+}
+
+// 2. Goyangan dengan 2 jari: nada Re, dan ketukan keluar.
+{
+  const { events } = runShake(2);
+  const names = [...new Set(events.map((e) => e.note.name))];
+  say(`goyang 2 jari: ${events.length} ketukan, nada ${JSON.stringify(names)}`, events.length >= 8 && names.length === 1 && names[0] === 'Re');
+}
+
+// 3. Goyangan dengan 4 jari tangan kanan: nada Do'.
+{
+  const { events } = runShake(4, 'Right');
+  const names = [...new Set(events.map((e) => e.note.name))];
+  say(`goyang 4 jari tangan kanan: ${events.length} ketukan, nada ${JSON.stringify(names)}`, events.length >= 8 && names.length === 1 && names[0] === "Do'");
+}
+
+// 4. Goyangan sangat halus tidak boleh berbunyi.
+{
+  const { events } = runShake(3, 'Left', 0.004);
+  say(`goyangan 0,004 satuan gambar (halus): ${events.length} ketukan`, events.length === 0);
+}
+
+// 5. Tangan hilang: status tangan kembali tidak terlihat.
+{
+  const engine = new GestureEngine();
+  for (let i = 0; i <= 20; i += 1) engine.update([{ side: 'Left', lm: hand(3), score: 0.9 }], 1000 + i * 33);
+  const before = engine.sides.Left.present;
+  engine.update([], 2000);
+  const after = engine.sides.Left.present;
+  say(`tangan terlihat lalu hilang: ${before} → ${after}`, before === true && after === false);
+}
+
+lines.push('');
+lines.push(bad === 0 ? 'SEMUA LULUS' : `${bad} PEMERIKSAAN GAGAL`);
+out.textContent = lines.join('\n');
+window.__result = { bad, lines };
+</script>
+</body>
+</html>

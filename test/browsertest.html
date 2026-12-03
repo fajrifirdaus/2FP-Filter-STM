@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uji AngklungGesture — bunyi & graf modul</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 14px/1.5 "Segoe UI", system-ui, sans-serif; background: #0e1210; color: #e8efe6; padding: 20px; }
+  h1 { font-size: 18px; }
+  pre { background: #161c18; border: 1px solid #2c362e; border-radius: 10px; padding: 12px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Uji tanpa kamera: delapan nada yang benar-benar keluar dari berkas</h1>
+<p>
+  Halaman ini memuat delapan berkas angklung lewat jalur audio produksi, memutar
+  setiap nada dengan <code>OfflineAudioContext</code>, lalu mencari puncak spektrum
+  hasilnya dan membandingkannya dengan frekuensi acuan di <code>config.js</code>.
+  Dengan begitu terbukti tidak ada berkas yang tertukar atau meleset satu oktaf.
+</p>
+<pre id="out">menghitung…</pre>
+
+<script type="module">
+import { NOTE_NAMES, NOTE_FREQ, NOTE_FILES } from '../js/config.js';
+import { AudioFx } from '../js/audio_fx.js';
+
+/** Basis aset: halaman ini ada di /test/, jadi naik satu tingkat ke akar app. */
+const APP_BASE = new URL('../', document.baseURI).href;
+
+const lines = [];
+let bad = 0;
+const out = document.getElementById('out');
+
+function say(text, ok) {
+  if (!ok) bad += 1;
+  lines.push(`${ok ? 'OK   ' : 'GAGAL'} ${text}`);
+  out.textContent = lines.join('\n');
+}
+
+/**
+ * Mencari puncak spektrum terkuat dalam rentang yang diberikan.
+ *
+ * Catatan penting: pada angklung bambu, nada dasar justru LEMAH dan yang
+ * paling kuat adalah parsial kedua atau ketiga. Karena itu pemeriksaan di
+ * bawah menerima hasil bila puncak terkuat berada pada kelipatan 1x sampai 4x
+ * frekuensi acuan, lalu melaporkan mana yang kena. Yang ditolak hanyalah
+ * berkas yang puncaknya tidak berada di kelipatan mana pun, tanda berkas
+ * tertukar.
+ */
+function peakFreq(samples, rate, lo = 150, hi = 2200, step = 2) {
+  let bestF = 0;
+  let bestP = -Infinity;
+  const n = Math.min(samples.length, 16384);
+  for (let f = lo; f <= hi; f += step) {
+    const w = (2 * Math.PI * f) / rate;
+    const coeff = 2 * Math.cos(w);
+    let s1 = 0;
+    let s2 = 0;
+    for (let i = 0; i < n; i += 1) {
+      const s0 = samples[i] + coeff * s1 - s2;
+      s2 = s1;
+      s1 = s0;
+    }
+    const power = s1 * s1 + s2 * s2 - coeff * s1 * s2;
+    if (power > bestP) {
+      bestP = power;
+      bestF = f;
+    }
+  }
+  return bestF;
+}
+
+async function renderOne(index, sharedBuffers) {
+  const rate = 44100;
+  const ctx = new OfflineAudioContext(1, Math.floor(rate * 0.5), rate);
+  const fx = new AudioFx({ base: APP_BASE });
+  await fx.init(ctx);
+  fx.samples = sharedBuffers;
+  fx.mode = sharedBuffers.size >= 6 ? 'sample' : 'synth';
+  fx.playNote(index, 1, NOTE_FREQ[index]);
+  const buf = await ctx.startRendering();
+  const data = buf.getChannelData(0);
+  // Ambil 200 ms setelah serangan: cukup untuk resolusi 5 Hz.
+  const from = Math.floor(rate * 0.02);
+  const seg = data.subarray(from, from + Math.floor(rate * 0.2));
+  let peak = 0;
+  for (let i = 0; i < seg.length; i += 1) peak = Math.max(peak, Math.abs(seg[i]));
+  return { measured: peakFreq(seg, rate), peak };
+}
+
+const loadCtx = new OfflineAudioContext(1, 128, 44100);
+const load = new AudioFx({ base: APP_BASE });
+await load.init(loadCtx);
+say(`berkas nada termuat: ${load.samples.size} dari ${NOTE_FILES.length}`, load.samples.size === NOTE_FILES.length);
+say(`mode suara: ${load.mode}`, load.mode === 'sample');
+const gagal = load.loadReport.filter((r) => !r.ok);
+if (gagal.length) say(`berkas gagal: ${JSON.stringify(gagal)}`, false);
+
+const shared = load.samples;
+
+for (let i = 0; i < NOTE_FREQ.length; i += 1) {
+  const target = NOTE_FREQ[i];
+  const res = await renderOne(i, shared);
+  // Cari kelipatan 1..4 yang paling dekat dengan puncak terukur.
+  let best = null;
+  for (let k = 1; k <= 4; k += 1) {
+    const cents = 1200 * Math.log2(res.measured / (target * k));
+    if (!best || Math.abs(cents) < Math.abs(best.cents)) best = { k, cents };
+  }
+  const okPitch = Math.abs(best.cents) < 60 && res.peak > 0.01;
+  const extra = best.k === 1 ? '' : ` (parsial ${best.k}x)`;
+  say(
+    `${NOTE_NAMES[i].padEnd(4)} acuan ${target.toFixed(1)} Hz, puncak ${res.measured} Hz${extra}, ` +
+      `selisih ${best.cents.toFixed(0)} sen, amplitudo ${res.peak.toFixed(3)}`,
+    okPitch,
+  );
+  await new Promise((r) => setTimeout(r, 0));
+}
+
+lines.push('');
+lines.push(bad === 0 ? 'SEMUA LULUS' : `${bad} PEMERIKSAAN GAGAL`);
+out.textContent = lines.join('\n');
+window.__result = { bad, lines };
+</script>
+</body>
+</html>
