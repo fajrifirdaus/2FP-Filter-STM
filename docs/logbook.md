@@ -78,6 +78,36 @@ Periode kerja: 2 sampai 3 Desember 2026. Seluruh commit dibuat pada periode ini.
 
 Rincian teknis seluruhnya ada di `docs/PIPELINE.md`.
 
+## Minggu 4 (P15): merombak tampilan dan menambah panduan lagu
+
+Periode kerja: 4 sampai 5 Desember 2026. Seluruh commit tahap ini dibuat pada
+5 Desember 2026.
+
+| Hal | Keterangan |
+|---|---|
+| Kegiatan | Merombak tampilan, menambah panduan lagu, memperbaiki peluncur lokal |
+| Dikerjakan | Ketiga anggota |
+| Hasil | Tampilan baru dengan kartu pembuka dan panel samping tiga tab. Fitur panduan lagu berisi tiga lagu. Mikrofon bisa dimatikan. Tema bisa diganti. HUD menampilkan petunjuk nada. Tombol Foto untuk mengambil tangkapan layar |
+| Kendala | Berkas `jalankan-lokal.bat` pada salinan kerja ternyata versi lama dan tidak memuat perbaikan pencarian port. Perbaikan itu dikembalikan supaya masalah "halaman masih versi lama" tidak muncul lagi |
+
+Yang ditambahkan pada tahap ini:
+
+| Fitur | Bukti |
+|---|---|
+| Panduan lagu tiga lagu 1 oktaf | `js/songs.js`, tab Lagu di panel samping |
+| Panel samping tiga tab | `index.html`: Panduan, Lagu, Pengaturan |
+| Kartu pembuka | `index.html`: `intro-card` |
+| Mikrofon bisa dimatikan | `js/audio_fx.js`: `setMicEnabled` beserta tombol di layar |
+| Petunjuk nada di HUD | `js/hud.js`: `setTargetNote`, `setNotes` |
+| Tema dan gradasi | `js/video_fx.js`: `getTheme`, `ensureGradients` |
+| Animasi pukulan | `js/video_fx.js`: `hitEnergy`, `arcLife`, `arcDir` |
+| Tangkapan layar | `js/app.js`: `takeSnapshot`, tombol Foto |
+| Penanda versi | `js/config.js`: `CONFIG.versi` 2.2, ditampilkan di kaki halaman |
+
+Jumlah nada yang diuji pada tahap ini tetap delapan. Hasil uji nada: seluruh
+berkas termuat, dan selisih nada terbesar 16 sen dari acuan, masih di bawah
+ambang 50 sen yang dipakai halaman uji.
+
 ## Rekap
 
 | Minggu | Periode kerja | Commit | Inti kegiatan | Bukti |
@@ -85,6 +115,7 @@ Rincian teknis seluruhnya ada di `docs/PIPELINE.md`.
 | P12 | 19 sampai 25 November 2026 | 3 Desember 2026 | Mencari bahan dan referensi | `docs/riset-referensi.md`, `docs/riset-audio.md`, `docs/riset-desain.md` |
 | P13 | 26 November sampai 2 Desember 2026 | 3 Desember 2026 | Memilih bahan, menyiapkan dasar | `docs/riset-nada.md`, 8 berkas nada, lisensi |
 | P14 | 2 sampai 3 Desember 2026 | 3 Desember 2026 | Membangun dan menguji aplikasi | 10 modul JavaScript, `docs/PIPELINE.md`, `docs/arsitektur.md` |
+| P15 | 4 sampai 5 Desember 2026 | 5 Desember 2026 | Merombak tampilan, panduan lagu | `js/songs.js`, tampilan baru, penanda versi 2.2 |
 
 Kolom "Periode kerja" adalah kapan pekerjaannya dilakukan. Kolom "Commit" adalah
 kapan hasilnya dicatat di repositori. Dua hal itu berbeda, dan perbedaannya

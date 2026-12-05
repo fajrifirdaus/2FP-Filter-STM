@@ -39,6 +39,7 @@ export class GestureEngine {
       y: 0.5,
       shake: new ShakeDetector(CONFIG.shake),
       hits: 0,
+      lastHitAt: -Infinity,
       lastHitStrength: 0,
       velocitySign: 0,
       size: 0,
@@ -110,6 +111,7 @@ export class GestureEngine {
         const strength =
           CONFIG.shake.gainFloor + norm * (CONFIG.shake.gainCeil - CONFIG.shake.gainFloor);
         st.hits += 1;
+        st.lastHitAt = tMs;
         st.lastHitStrength = strength;
         events.push({ side, note: st.note, strength, x: st.x, y: st.y });
       }
@@ -124,6 +126,7 @@ export class GestureEngine {
         st.candidateFingers = -1;
         st.note = { index: -1, name: '-', freq: 0, muted: true };
         st.shake.reset();
+        st.lastHitAt = -Infinity;
         st.lastHitStrength = 0;
         st.lm = null;
       }
