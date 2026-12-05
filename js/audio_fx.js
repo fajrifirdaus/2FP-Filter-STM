@@ -46,8 +46,10 @@ export class AudioFx {
     /** @type {Map<number, AudioBuffer>} indeks nada 0..7 -> buffer. */
     this.samples = new Map();
     this.micSource = null;
+    this.micTrack = null;
     this.micGain = null;
     this.micReverbSend = null;
+    this.micEnabled = CONFIG.audio.micEnabled !== false;
     this.mode = 'synth';
     this.lastNoteAt = 0;
     this.lastNoteIndex = -1;
@@ -156,9 +158,11 @@ export class AudioFx {
     const track = stream.getAudioTracks()[0];
     if (!track) return;
     this.detachMic();
+    this.micTrack = track;
+    this.micTrack.enabled = this.micEnabled;
     this.micSource = this.ctx.createMediaStreamSource(stream);
     this.micGain = this.ctx.createGain();
-    this.micGain.gain.value = CONFIG.audio.micGain;
+    this.micGain.gain.value = this.micEnabled ? CONFIG.audio.micGain : 0;
 
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 2048;
@@ -185,14 +189,42 @@ export class AudioFx {
       /* pembersihan saja */
     }
     this.micSource = null;
+    this.micTrack = null;
     this.micGain = null;
     this.micReverbSend = null;
     this.analyser = null;
   }
 
+  /**
+   * Menghidupkan atau mematikan input mikrofon secara langsung.
+   * Mematikan trek audio sekaligus mengenolkan gain agar vokal tidak masuk
+   * ke visualizer, gema, maupun rekaman.
+   *
+   * @param {boolean} on
+   * @returns {boolean} status mikrofon terbaru.
+   */
+  setMicEnabled(on) {
+    const next = Boolean(on);
+    this.micEnabled = next;
+    CONFIG.audio.micEnabled = next;
+    if (this.micTrack) {
+      this.micTrack.enabled = next;
+    }
+    if (this.micGain && this.ctx) {
+      const target = next ? CONFIG.audio.micGain : 0;
+      this.micGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.02);
+    }
+    return this.micEnabled;
+  }
+
+  /** Apakah trek mikrofon tersedia saat kamera sedang berjalan. */
+  get hasMic() {
+    return Boolean(this.micTrack && this.micTrack.readyState !== 'ended');
+  }
+
   /** Tingkat kekerasan suara mikrofon 0..1 (RMS), untuk menggerakkan visualizer. */
   micLevel() {
-    if (!this.analyser) return 0;
+    if (!this.analyser || !this.micEnabled) return 0;
     this.analyser.getFloatTimeDomainData(this.timeData);
     let sum = 0;
     for (let i = 0; i < this.timeData.length; i += 1) sum += this.timeData[i] * this.timeData[i];
@@ -202,7 +234,7 @@ export class AudioFx {
 
   /** Data spektrum 0..255 per bin frekuensi (untuk batang visualizer). */
   spectrum() {
-    if (!this.analyser) return null;
+    if (!this.analyser || !this.micEnabled) return null;
     this.analyser.getByteFrequencyData(this.spectrumData);
     return this.spectrumData;
   }
