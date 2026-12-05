@@ -80,8 +80,8 @@ Rincian teknis seluruhnya ada di `docs/PIPELINE.md`.
 
 ## Minggu 4 (P15): merombak tampilan dan menambah panduan lagu
 
-Periode kerja: 4 sampai 5 Desember 2026. Seluruh commit tahap ini dibuat pada
-5 Desember 2026.
+Periode kerja: 4 sampai 6 Desember 2026. Commit tahap ini dibuat pada 5 dan 6
+Desember 2026, karena pengerjaannya melewati tengah malam.
 
 | Hal | Keterangan |
 |---|---|
@@ -115,7 +115,7 @@ ambang 50 sen yang dipakai halaman uji.
 | P12 | 19 sampai 25 November 2026 | 3 Desember 2026 | Mencari bahan dan referensi | `docs/riset-referensi.md`, `docs/riset-audio.md`, `docs/riset-desain.md` |
 | P13 | 26 November sampai 2 Desember 2026 | 3 Desember 2026 | Memilih bahan, menyiapkan dasar | `docs/riset-nada.md`, 8 berkas nada, lisensi |
 | P14 | 2 sampai 3 Desember 2026 | 3 Desember 2026 | Membangun dan menguji aplikasi | 10 modul JavaScript, `docs/PIPELINE.md`, `docs/arsitektur.md` |
-| P15 | 4 sampai 5 Desember 2026 | 5 Desember 2026 | Merombak tampilan, panduan lagu | `js/songs.js`, tampilan baru, penanda versi 2.2 |
+| P15 | 4 sampai 6 Desember 2026 | 5 dan 6 Desember 2026 | Merombak tampilan, panduan lagu | `js/songs.js`, tampilan baru, penanda versi 2.2 |
 
 Kolom "Periode kerja" adalah kapan pekerjaannya dilakukan. Kolom "Commit" adalah
 kapan hasilnya dicatat di repositori. Dua hal itu berbeda, dan perbedaannya
