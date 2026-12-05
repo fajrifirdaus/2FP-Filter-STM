@@ -542,6 +542,39 @@ Tiga hal yang perlu dijelaskan:
 
 **Kenapa ada tinggi minimum?** Supaya batangnya tetap bergerak sedikit walau suaranya sangat pelan, jadi tidak terlihat seperti aplikasi yang mati.
 
+### 10e. Tema dan gradasi yang disimpan
+
+Pada versi tampilan baru, warna panggung bisa diganti lewat tab Pengaturan. Ada
+dua tema, `saung` dan `malam`.
+
+Gradasi yang dipakai berulang tidak dibuat ulang setiap frame, melainkan disimpan
+dan dipakai ulang lewat `ensureGradients()`. Kuncinya adalah nama tema ditambah
+ukuran kanvas, jadi kalau ukuran berubah, gradasi dibuat ulang.
+
+Perlu dicatat terus terang: ini **bukan** untuk mengejar FPS. Hasil ukur di
+bagian 11b menunjukkan menggambar hanya sekitar 11% dari beban, dan yang
+terberat tetap pelacakan tangan. Penyimpanan gradasi berguna supaya kode lebih
+rapi dan warnanya konsisten, bukan sebagai optimasi besar.
+
+### 10f. Panduan lagu
+
+Berkas: `js/songs.js`
+
+Panduan lagu menampilkan nada berikutnya yang harus dimainkan, beserta petunjuk
+tangan dan jumlah jari. Panduan maju sendiri saat nada yang dimainkan cocok.
+
+| Hal | Nilai |
+|---|---|
+| Jumlah lagu | 3 |
+| Ibu Kita Kartini | 23 not, lagu nasional |
+| Gundul-Gundul Pacul | 25 not, lagu daerah |
+| Tes Tangga Nada | 16 not, latihan |
+| Rentang nada | indeks 0 sampai 7, yaitu Do sampai Do' |
+
+Semua lagu disusun supaya setiap nadanya berada tepat pada rentang 0 sampai 7,
+tanpa nada sisipan. Dengan begitu lagu bisa dimainkan dengan peta 1 sampai 4
+jari yang sama seperti mode bebas, tanpa aturan tambahan.
+
 ---
 
 ## 11. Tahap 7: Mengukur performa
