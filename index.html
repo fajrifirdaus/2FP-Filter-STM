@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="saung">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,34 +11,359 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo" aria-hidden="true">🎋</span>
-    <div>
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+        <rect x="4" y="24" width="24" height="4" rx="2" fill="currentColor" opacity="0.95"/>
+        <path d="M7 7v17M25 7v17M5 9h22M6 17h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        <rect x="10" y="10" width="3.6" height="14" rx="1.6" fill="currentColor"/>
+        <rect x="15" y="7" width="3.6" height="17" rx="1.6" fill="currentColor"/>
+        <rect x="20" y="5" width="3.6" height="19" rx="1.6" fill="currentColor"/>
+      </svg>
+    </span>
+    <div class="brand-text">
       <h1>AngklungGesture</h1>
-      <p class="sub">Angklung interaktif berbasis gestur tangan dan suara</p>
+      <div class="status-inline">
+        <span id="statusDot" class="status-dot" data-state="idle" aria-hidden="true"></span>
+        <span id="statusLine" class="status-line">Siap dinyalakan</span>
+      </div>
     </div>
   </div>
-  <dl class="chips">
-    <div class="chip"><dt>FPS</dt><dd id="fps">--</dd></div>
-    <div class="chip"><dt>Latensi proses</dt><dd id="latency">--</dd></div>
-    <div class="chip"><dt>Ketukan</dt><dd id="hitCount">0</dd></div>
-    <div class="chip wide"><dt>Status</dt><dd id="statusLine">menunggu izin</dd></div>
-  </dl>
+
+  <div class="topbar-right">
+    <dl class="metrics" aria-label="Metrik performa">
+      <div class="metric"><dt>FPS</dt><dd id="fps">--</dd></div>
+      <div class="metric"><dt>Proses</dt><dd id="latency">--</dd></div>
+      <div class="metric"><dt>Ketukan</dt><dd id="hitCount">0</dd></div>
+    </dl>
+
+    <nav class="top-actions" aria-label="Menu utama">
+      <button id="btnOpenSongs" class="top-btn" type="button" title="Pilih panduan lagu daerah & nasional">
+        <span class="ico" aria-hidden="true">♪</span>
+        <span class="lbl">Lagu</span>
+        <span id="songBadge" class="mini-badge" hidden>aktif</span>
+      </button>
+      <button id="btnOpenSettings" class="top-btn" type="button" title="Atur tema, mikrofon, sensitivitas, dan format">
+        <span class="ico" aria-hidden="true">⚙</span>
+        <span class="lbl">Pengaturan</span>
+      </button>
+      <button id="btnOpenGuide" class="top-btn" type="button" title="Cara main, peta nada, dan informasi (H)">
+        <span class="ico" aria-hidden="true">?</span>
+        <span class="lbl">Panduan</span>
+      </button>
+      <button id="btnFullscreen" class="top-btn icon-only" type="button" title="Layar penuh (F)" aria-label="Layar penuh">
+        <span aria-hidden="true">⛶</span>
+      </button>
+    </nav>
+  </div>
 </header>
 
-<main>
-  <section class="stage-wrap">
-    <video id="video" playsinline muted autoplay></video>
-    <canvas id="stage"></canvas>
-    <div id="recBadge" class="rec-badge" hidden>● merekam</div>
-
-    <div class="hand-notes">
-      <span class="note-pill" id="noteLeft">tangan kiri: --</span>
-      <span class="note-pill" id="noteRight">tangan kanan: --</span>
+<main class="workspace">
+  <section class="stage-shell" aria-label="Panggung Angklung">
+    <!-- Panduan Lagu: mengambang di atas panggung (desktop) & rapi di atas kanvas (ponsel) -->
+    <div id="songBar" class="song-bar" hidden>
+      <div class="song-bar-head">
+        <div class="song-meta">
+          <strong id="songTitle">—</strong>
+          <span id="songProgress" class="song-progress">0/0</span>
+        </div>
+        <span id="songHint" class="song-hint">Pilih lagu untuk mulai</span>
+        <div class="song-bar-actions">
+          <button id="btnSongPreview" class="tiny-btn" type="button" title="Dengarkan melodi lagu">▶ Dengar</button>
+          <button id="btnSongRestart" class="tiny-btn" type="button" title="Ulang dari awal">↺</button>
+          <button id="btnSongClose" class="tiny-btn" type="button" title="Tutup panduan lagu">✕</button>
+        </div>
+      </div>
+      <div id="songSteps" class="song-steps" aria-live="polite"></div>
     </div>
 
-    <div class="controls">
+    <div id="stageWrap" class="stage-wrap has-intro">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="stage" width="720" height="405"></canvas>
+
+      <div id="recBadge" class="rec-badge" hidden>
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span>MEREKAM</span>
+        <span id="recTimer" class="rec-timer">00:00</span>
+      </div>
+
+      <div class="hand-notes" aria-live="polite">
+        <span class="note-pill left" id="noteLeft">Kiri: —</span>
+        <span class="note-pill right" id="noteRight">Kanan: —</span>
+      </div>
+
+      <!-- Tampilan awal sebelum kamera menyala -->
+      <div id="stageIntro" class="stage-intro">
+        <div class="intro-card">
+          <div class="intro-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="54" height="54" fill="none">
+              <rect x="8" y="48" width="48" height="7" rx="3.5" fill="currentColor" opacity="0.92"/>
+              <path d="M14 13v35M50 13v35M10 17h44M12 33h40" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>
+              <rect x="19" y="21" width="6.5" height="27" rx="3" fill="currentColor" opacity="0.82"/>
+              <rect x="29" y="15" width="6.5" height="33" rx="3" fill="currentColor" opacity="0.92"/>
+              <rect x="39" y="10" width="6.5" height="38" rx="3" fill="currentColor"/>
+            </svg>
+          </div>
+          <h2>Mainkan Angklung dengan Gestur &amp; Suara</h2>
+          <p class="intro-desc">
+            Angkat 1–4 jari untuk memilih tangga nada <strong>Do–Do'</strong>, goyangkan tangan
+            untuk membunyikan getaran angklung, lalu bersenandung ke mikrofon untuk menggerakkan
+            visualizer bambu dan gema panggung.
+          </p>
+          <div class="intro-pills">
+            <span><strong>Kiri 1–4</strong> Do · Re · Mi · Fa</span>
+            <span><strong>Kanan 1–4</strong> Sol · La · Si · Do'</span>
+            <span><strong>Vokal</strong> Gema &amp; Visualizer</span>
+          </div>
+          <div class="intro-cta">
+            <button id="btnStartHero" class="primary lg" type="button">Nyalakan Kamera &amp; Mikrofon</button>
+            <button id="btnIntroSongs" class="ghost" type="button">Pilih Lagu Daerah / Nasional</button>
+          </div>
+          <p id="setupNote" class="setup" hidden>
+            Halaman harus dibuka lewat <code>https://</code> atau <code>http://localhost</code>.
+            Membuka berkas langsung (<code>file://</code>) membuat browser menolak akses kamera.
+            Di Windows, jalankan <code>jalankan-lokal.bat</code> yang ada di folder ini.
+          </p>
+          <p class="intro-tip">
+            Tip: Kamu juga bisa langsung klik tuts <strong>Do–Do'</strong> di bawah untuk mengetes bunyi angklung.
+          </p>
+        </div>
+      </div>
+
+      <div id="stageToast" class="stage-toast" role="status" hidden></div>
+    </div>
+  </section>
+
+  <!-- Control Dock berada DI BAWAH kanvas agar visualizer bambu 100% bebas -->
+  <section class="dock" aria-label="Kontrol panggung dan tangga nada">
+    <div class="dock-group dock-actions">
+      <button id="btnStart" class="primary" type="button">Mulai</button>
+      <button id="btnStop" type="button" disabled>Berhenti</button>
+      <button id="btnRec" type="button" disabled title="Mulai merekam kanvas dan suara (R)">Rekam</button>
+
+      <div class="fmt-switch" id="dockFormatSwitch" role="group" aria-label="Format rekaman cepat">
+        <button type="button" class="fmt-pill active" data-fmt="mp4">MP4</button>
+        <button type="button" class="fmt-pill" data-fmt="webm">WebM</button>
+      </div>
+
+      <button id="btnSnap" type="button" disabled title="Ambil foto panggung sebagai PNG (P)">Foto</button>
+    </div>
+
+    <div class="dock-group dock-scale" id="scaleBar" role="group" aria-label="Indikator dan tes 8 tangga nada">
+      <div class="scale-half" data-hand="Kiri">
+        <button type="button" class="scale-key" data-note="0" title="Tangan kiri 1 jari (tombol 1)"><b>Do</b><i>1</i></button>
+        <button type="button" class="scale-key" data-note="1" title="Tangan kiri 2 jari (tombol 2)"><b>Re</b><i>2</i></button>
+        <button type="button" class="scale-key" data-note="2" title="Tangan kiri 3 jari (tombol 3)"><b>Mi</b><i>3</i></button>
+        <button type="button" class="scale-key" data-note="3" title="Tangan kiri 4 jari (tombol 4)"><b>Fa</b><i>4</i></button>
+      </div>
+      <span class="scale-sep" aria-hidden="true"></span>
+      <div class="scale-half" data-hand="Kanan">
+        <button type="button" class="scale-key" data-note="4" title="Tangan kanan 1 jari (tombol 5)"><b>Sol</b><i>1</i></button>
+        <button type="button" class="scale-key" data-note="5" title="Tangan kanan 2 jari (tombol 6)"><b>La</b><i>2</i></button>
+        <button type="button" class="scale-key" data-note="6" title="Tangan kanan 3 jari (tombol 7)"><b>Si</b><i>3</i></button>
+        <button type="button" class="scale-key" data-note="7" title="Tangan kanan 4 jari (tombol 8)"><b>Do'</b><i>4</i></button>
+      </div>
+    </div>
+
+    <div class="dock-group dock-toggles">
+      <button id="btnToggleMic" class="toggle-btn on" type="button" aria-pressed="true" title="Hidupkan atau matikan mikrofon (M)">
+        Mic: Hidup
+      </button>
+      <button id="btnToggleLandmarks" class="toggle-btn on" type="button" aria-pressed="true" title="Tampilkan atau sembunyikan kerangka tangan (L)">
+        Kerangka
+      </button>
+      <button id="btnToggleMirror" class="toggle-btn on" type="button" aria-pressed="true" title="Cerminkan tampilan kamera">
+        Cermin
+      </button>
+    </div>
+  </section>
+</main>
+
+<!-- Sidebar Drawer (Slide-Over dari kanan, 0 beban FPS saat tertutup) -->
+<div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Panel panduan, lagu, dan pengaturan" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" data-tab="guide" aria-selected="true">Panduan</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="songs" aria-selected="false">Lagu</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="settings" aria-selected="false">Pengaturan</button>
+    </div>
+    <button id="btnCloseDrawer" class="close-btn" type="button" aria-label="Tutup panel">✕</button>
+  </div>
+
+  <div class="drawer-body">
+    <!-- TAB 1: PANDUAN & INFO -->
+    <section id="tab-guide" class="tab-panel active" role="tabpanel">
+      <h3>Peta 8 Tangga Nada</h3>
+      <div class="finger-map">
+        <div class="map-card">
+          <div class="map-title">Tangan Kiri</div>
+          <div class="map-row"><span>1 jari</span><strong>Do</strong></div>
+          <div class="map-row"><span>2 jari</span><strong>Re</strong></div>
+          <div class="map-row"><span>3 jari</span><strong>Mi</strong></div>
+          <div class="map-row"><span>4 jari</span><strong>Fa</strong></div>
+        </div>
+        <div class="map-card">
+          <div class="map-title">Tangan Kanan</div>
+          <div class="map-row"><span>1 jari</span><strong>Sol</strong></div>
+          <div class="map-row"><span>2 jari</span><strong>La</strong></div>
+          <div class="map-row"><span>3 jari</span><strong>Si</strong></div>
+          <div class="map-row"><span>4 jari</span><strong>Do'</strong></div>
+        </div>
+      </div>
+      <p class="drawer-note">
+        <strong>0 jari</strong> (mengepal) = bisu &middot; <strong>5 jari</strong> (terbuka penuh) = mempertahankan nada terakhir tangan tersebut.
+      </p>
+
+      <h3>Efek &amp; Pemicu</h3>
+      <table class="effects">
+        <thead>
+          <tr><th>Efek</th><th>Pemicu</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Angklung bambu virtual + indikator nada</td>
+            <td>Posisi &amp; jumlah jari (Hand Landmark 21 titik). Jari yang dihitung terangkat menyala emas.</td>
+          </tr>
+          <tr>
+            <td>Bunyi getaran angklung (tremolo) + not balok</td>
+            <td>Kecepatan goyangan horizontal. Tiap arah ayunan berbalik, satu ketukan dibunyikan.</td>
+          </tr>
+          <tr>
+            <td>Gema panggung + visualizer bambu</td>
+            <td>Suara vokal atau senandung ke mikrofon (Web Audio FFT &amp; Convolver reverb).</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Pintasan Keyboard</h3>
+      <div class="kbd-grid">
+        <div><kbd>F</kbd> Layar penuh</div>
+        <div><kbd>R</kbd> Rekam / Simpan</div>
+        <div><kbd>P</kbd> Ambil foto PNG</div>
+        <div><kbd>M</kbd> Mikrofon hidup/mati</div>
+        <div><kbd>L</kbd> Kerangka tangan</div>
+        <div><kbd>H</kbd> Buka/tutup panel</div>
+        <div><kbd>1</kbd>–<kbd>8</kbd> Tes nada Do–Do'</div>
+        <div><kbd>Esc</kbd> Tutup panel</div>
+      </div>
+
+      <h3>Tips &amp; Privasi</h3>
+      <p class="drawer-note">
+        Duduk sekitar satu lengan dari kamera dengan cahaya dari depan agar kedua tangan
+        terlihat sampai pergelangan. Gunakan <strong>headphone</strong> saat merekam bersama vokal
+        agar tidak terjadi lengkingan (<em>feedback</em>).
+      </p>
+      <p class="drawer-note">
+        <strong>Privasi:</strong> Gambar dan suara diproses 100% lokal di perangkatmu. Tidak ada
+        frame kamera atau audio yang dikirim ke server.
+      </p>
+
+      <div class="credit-box">
+        <p class="credit">
+          <strong>Atribusi:</strong> Bunyi angklung memakai sampel &ldquo;Bandung angklung vib&rdquo; karya
+          <strong>Parking Sun</strong> (Freesound), melalui
+          <a href="https://github.com/Koomet/angklung" target="_blank" rel="noopener">Koomet/angklung</a>,
+          lisensi <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>
+          (disesuaikan ke C mayor dan diseragamkan kenyaringannya). Pelacakan tangan:
+          MediaPipe HandLandmarker (Google, Apache-2.0).
+        </p>
+        <p class="team">
+          IF25-40305 Sistem Teknologi Multimedia &middot; Tugas Besar<br>
+          Muhammad Fadhilah Akbar (123140003) &middot;
+          Muhammad Fajri Firdaus (123140050) &middot;
+          Muhammad Piela Nugraha (123140200)
+        </p>
+
+        <!--
+          Penanda versi. Untuk memastikan halaman yang terbuka memang versi
+          terbaru, bukan sisa server atau cache lama.
+          Nomor versi diambil dari CONFIG.versi di js/config.js.
+        -->
+        <p class="versi">
+          Versi <strong id="versiApp">-</strong>
+          &middot; dimuat <span id="versiWaktu">-</span>
+          &middot; <span id="versiPort">-</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 2: PANDUAN LAGU -->
+    <section id="tab-songs" class="tab-panel" role="tabpanel" hidden>
+      <h3>Panduan Lagu (Play-Along)</h3>
+      <p class="drawer-note">
+        Pilih lagu mudah 1 oktaf (Do–Do'). Angkat jari sesuai petunjuk lalu goyangkan tangan —
+        panduan otomatis maju saat nada yang dimainkan cocok.
+      </p>
+      <div id="songList" class="song-list"></div>
+    </section>
+
+    <!-- TAB 3: PENGATURAN -->
+    <section id="tab-settings" class="tab-panel" role="tabpanel" hidden>
+      <h3>Nuansa Panggung</h3>
+      <div class="theme-grid" role="group" aria-label="Tema warna panggung">
+        <button type="button" class="theme-card active" data-theme-opt="saung">
+          <span class="swatch sw-saung"></span>
+          <span>Saung Bambu</span>
+        </button>
+        <button type="button" class="theme-card" data-theme-opt="senja">
+          <span class="swatch sw-senja"></span>
+          <span>Senja Sunda</span>
+        </button>
+        <button type="button" class="theme-card" data-theme-opt="malam">
+          <span class="swatch sw-malam"></span>
+          <span>Panggung Malam</span>
+        </button>
+      </div>
+
+      <h3>Tampilan Visual</h3>
+      <div class="setting-list">
+        <label class="switch-row">
+          <span>
+            <strong>Kerangka tangan 21 titik</strong>
+            <small>Matikan untuk mode panggung bersih saat merekam.</small>
+          </span>
+          <input id="optLandmarks" type="checkbox" checked>
+        </label>
+        <label class="switch-row">
+          <span>
+            <strong>Cermin horizontal</strong>
+            <small>Membalik tampilan kamera seperti bercermin.</small>
+          </span>
+          <input id="optMirror" type="checkbox" checked>
+        </label>
+        <label class="switch-row">
+          <span>
+            <strong>Partikel not balok &amp; riak</strong>
+            <small>Efek not melayang saat angklung dibunyikan.</small>
+          </span>
+          <input id="optParticles" type="checkbox" checked>
+        </label>
+      </div>
+
+      <h3>Mikrofon</h3>
+      <div class="setting-list">
+        <label class="switch-row">
+          <span>
+            <strong>Mikrofon hidup</strong>
+            <small>Matikan jika ingin bermain angklung saja tanpa input vokal &amp; visualizer.</small>
+          </span>
+          <input id="optMicEnabled" type="checkbox" checked>
+        </label>
+      </div>
+
+      <h3>Sensitivitas Goyangan</h3>
+      <label class="range-row">
+        <div class="range-head">
+          <span>Ambang goyangan</span>
+          <strong id="valSensitivity">Normal (0.12)</strong>
+        </div>
+        <input id="optSensitivity" type="range" min="7" max="22" step="1" value="12">
+        <div class="range-scale"><span>Lebih sensitif</span><span>Lebih mantap</span></div>
+      </label>
+
+      <h3>Format Rekaman</h3>
       <div class="rec-format" id="recFormatGroup" role="group" aria-labelledby="recFormatLabel">
-        <span id="recFormatLabel" class="rec-format-label">Format rekaman:</span>
+        <span id="recFormatLabel" class="rec-format-label">Format:</span>
         <label class="rec-opt">
           <input type="radio" name="recFormat" value="mp4" checked>
           <span>MP4</span>
@@ -50,88 +375,11 @@
         <span id="recFormatNote" class="rec-format-note">H.264 + AAC, bisa diputar di HP dan WhatsApp.</span>
       </div>
 
-      <button id="btnStart" class="primary">Nyalakan kamera &amp; mikrofon</button>
-      <button id="btnStop" disabled>Berhenti</button>
-      <button id="btnRec" disabled>Rekam</button>
-    </div>
-  </section>
-
-  <section class="panel">
-    <h2>Cara main</h2>
-    <table class="effects">
-      <thead>
-        <tr><th>Efek</th><th>Pemicu</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Angklung bambu virtual menempel di pergelangan tangan</td>
-          <td>Posisi tangan (landmark 21 titik). Tangan kiri 1&ndash;4 jari memilih Do, Re, Mi, Fa. Tangan kanan 1&ndash;4 jari memilih Sol, La, Si, Do'. 0 jari berarti tangan itu bisu, 5 jari berarti nada terakhir dipertahankan.</td>
-        </tr>
-        <tr>
-          <td>Bunyi getaran angklung (tremolo) + partikel not balok</td>
-          <td>Goyangkan tangan mendatar. Setiap kali arah goyangan berbalik, satu ketukan dibunyikan sesuai nada tangan itu.</td>
-        </tr>
-        <tr>
-          <td>Gema panggung + visualizer bambu di bawah layar</td>
-          <td>Suara vokal atau senandung ke mikrofon. Batang visualizer bergerak mengikuti spektrum dan kekerasan suara.</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <p class="hint">
-      Duduk sekitar satu lengan dari kamera, cahaya dari depan. Kedua tangan terlihat penuh
-      sampai pergelangan. Untuk rekaman, pakai <strong>headphone</strong>: aplikasi ini
-      sengaja tidak mengirim mikrofon ke speaker agar tidak terjadi lengkingan.
-    </p>
-
-    <p id="setupNote" class="setup" hidden>
-      Halaman harus dibuka lewat <code>https://</code> atau <code>http://localhost</code>.
-      Membuka berkas langsung (<code>file://</code>) membuat browser menolak akses kamera.
-      Di Windows, jalankan <code>jalankan-lokal.bat</code> yang ada di folder ini.
-    </p>
-
-    <p class="privacy">
-      Privasi: gambar dan suara diproses sepenuhnya di perangkat kamu. Tidak ada frame
-      yang dikirim ke server. Rekaman hanya dibuat saat kamu menekan tombol Rekam, dan
-      berkasnya langsung diunduh ke perangkatmu.
-    </p>
-
-    <p class="credit">
-      Bunyi angklung: sampel &ldquo;Bandung angklung vib&rdquo; karya <strong>Parking Sun</strong>
-      (Freesound), melalui repositori
-      <a href="https://github.com/Koomet/angklung" target="_blank" rel="noopener">Koomet/angklung</a>,
-      lisensi
-      <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>.
-      Berkas diganti nama, disesuaikan nadanya ke C mayor, dan diseragamkan kenyaringannya.
-      Pengenalan tangan: MediaPipe HandLandmarker (Google, Apache-2.0).
-    </p>
-
-    <!--
-      Penanda versi. Gunanya untuk memastikan halaman yang sedang dibuka memang
-      versi terbaru, bukan sisa dari server atau cache lama.
-
-      Cara pakai: cocokkan nomor versi dan jam "dimuat" dengan yang seharusnya.
-      Kalau jamnya tidak berubah setelah halaman di-refresh, berarti halaman
-      masih dari cache. Kalau nomor versinya lebih kecil dari yang dijanjikan,
-      berarti server lama masih hidup di port itu.
-
-      Nomor versi diambil dari CONFIG.versi di js/config.js, jadi tidak perlu
-      diubah di dua tempat. Hash commit sengaja TIDAK dipakai, karena hash
-      berubah setiap kali riwayat dibangun ulang dan penandanya jadi salah.
-    -->
-    <p class="versi">
-      Versi <strong id="versiApp">-</strong>
-      &middot; dimuat <span id="versiWaktu">-</span>
-      &middot; <span id="versiPort">-</span>
-    </p>
-  </section>
-</main>
-
-<footer>
-  <p>IF25-40305 Sistem Teknologi Multimedia &middot; Tugas Besar &middot;
-    Muhammad Fadhilah Akbar (123140003), Muhammad Fajri Firdaus (123140050),
-    Muhammad Piela Nugraha (123140200)</p>
-</footer>
+      <h3>Status Sistem</h3>
+      <p id="statusDetail" class="status-detail">Menunggu kamera &amp; mikrofon dinyalakan.</p>
+    </section>
+  </div>
+</aside>
 
 <script type="module" src="js/app.js"></script>
 </body>
