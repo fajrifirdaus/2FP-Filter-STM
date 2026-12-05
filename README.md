@@ -34,6 +34,26 @@ python -m http.server 8017
 
 Lalu buka `http://127.0.0.1:8017` di browser. Chrome atau Edge dianjurkan.
 
+### Kalau halaman terlihat masih versi lama
+
+Peluncur `jalankan-lokal.bat` sekarang mencari port yang benar-benar bebas,
+mulai dari 8000 sampai 8010. Tujuannya menghindari satu masalah yang pernah
+terjadi: kalau server lama masih hidup di port 8000, server baru gagal
+mengambil port itu, lalu browser menampilkan aplikasi LAMA tanpa pesan error.
+
+Kalau masih ragu, lihat **penanda versi di kaki halaman**. Isinya nomor versi,
+jam halaman dimuat, dan alamat server yang menjawab, misalnya:
+
+```
+Versi 2.2 · dimuat 13.50.03 · 127.0.0.1:8041
+```
+
+| Yang terlihat | Artinya |
+|---|---|
+| Jam tidak berubah setelah refresh | halaman diambil dari cache, tekan Ctrl+Shift+R |
+| Nomor versi lebih kecil dari yang dijanjikan | server lama masih hidup, tutup jendela "AngklungGesture server" lalu jalankan ulang |
+| Alamat menunjuk port lain dari yang diharapkan | ada lebih dari satu server hidup, tutup yang tidak dipakai |
+
 ## Cara bermain
 
 | Efek | Pemicu |
@@ -44,6 +64,29 @@ Lalu buka `http://127.0.0.1:8017` di browser. Chrome atau Edge dianjurkan.
 
 Aturan jari: 0 jari berarti tangan itu tidak membunyikan apa pun. 5 jari berarti
 nada terakhir di tangan itu dipertahankan.
+
+## Panduan lagu
+
+Panel samping punya tab **Lagu** berisi tiga lagu panduan satu oktaf (Do sampai
+Do'): Ibu Kita Kartini, Gundul-Gundul Pacul, dan Tes Tangga Nada. Pilih satu lagu
+lalu tekan Mainkan. Panduan akan menampilkan nada berikutnya beserta petunjuk
+tangan dan jumlah jari, dan maju sendiri saat nada yang kamu mainkan cocok.
+
+Tombol **Dengar** memutar lagu tanpa perlu kamera, berguna untuk tahu melodinya
+sebelum mencoba.
+
+## Tampilan dan pengaturan
+
+| Tombol | Gunanya |
+|---|---|
+| Panduan | Cara main dan peta jari ke nada |
+| Lagu | Daftar lagu panduan |
+| Pengaturan | Format rekaman dan pilihan tema |
+| Mic: Hidup / Mati | Mematikan mikrofon tanpa mematikan bunyi angklung |
+| Kerangka | Menampilkan atau menyembunyikan kerangka 21 titik tangan |
+| Cermin | Membalik gambar seperti cermin |
+| Foto | Menyimpan tangkapan layar panggung |
+| Layar penuh | Memperbesar panggung |
 
 ## Merekam
 

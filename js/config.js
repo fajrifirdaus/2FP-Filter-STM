@@ -101,6 +101,8 @@ export const CONFIG = {
      * speaker menimbulkan lengkingan (feedback). Nyalakan hanya dengan headphone.
      */
     monitorMic: false,
+    /** Mikrofon aktif untuk menangkap vokal (gema + visualizer). */
+    micEnabled: true,
     /** Penguatan mikrofon sebelum analyser dan rekaman. */
     micGain: 1.0,
   },
@@ -128,6 +130,10 @@ export const CONFIG = {
      * mana yang dipakai sebagai acuan posisi serta goyangan.
      */
     showLandmarks: true,
+    /** Tampilkan partikel not balok saat ketukan. */
+    showParticles: true,
+    /** Tema warna panggung: 'saung' | 'senja' | 'malam'. */
+    theme: 'saung',
     /**
      * Batas laju rekam (frame per detik pada berkas hasil).
      *
@@ -145,12 +151,12 @@ export const CONFIG = {
   /**
    * Nomor versi aplikasi.
    *
-   * Naikkan angka ini setiap kali ada perubahan yang terlihat pengguna.
-   * Gunanya: memastikan halaman yang sedang dibuka memang versi terbaru, bukan
-   * sisa server atau cache lama. Angka ini TIDAK memakai hash commit, karena
-   * hash berubah setiap kali riwayat dibangun ulang dan penandanya jadi salah.
+   * Naikkan setiap kali ada perubahan yang terlihat pengguna. Gunanya untuk
+   * memastikan halaman yang dibuka memang versi terbaru, bukan sisa server atau
+   * cache lama. Tidak memakai hash commit, karena hash berubah saat riwayat
+   * dibangun ulang sehingga penandanya bisa salah.
    */
-  versi: '2.1',
+  versi: '2.2',
 
   /** Pengaturan deteksi tangan. */
   detect: {
@@ -186,6 +192,32 @@ export const CONFIG = {
   },
 };
 
+/** Pasangan indeks [ujung, sendi kedua] dari jempol sampai kelingking. */
+const FINGER_PAIRS = [
+  [4, 3],
+  [8, 6],
+  [12, 10],
+  [16, 14],
+  [20, 18],
+];
+
+/**
+ * Mengembalikan status terentang/tertekuk untuk kelima jari (jempol..kelingking).
+ * Memakai rumus yang sama persis dengan countFingers sehingga visual kerangka
+ * jari yang menyala selalu konsisten dengan perhitungan nada.
+ *
+ * @param {Array<{x:number,y:number,z?:number}>} lm 21 landmark MediaPipe.
+ * @returns {[boolean, boolean, boolean, boolean, boolean]}
+ */
+export function fingerStates(lm) {
+  if (!lm || lm.length < 21) return [false, false, false, false, false];
+  const wrist = lm[0];
+  const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  return /** @type {[boolean, boolean, boolean, boolean, boolean]} */ (
+    FINGER_PAIRS.map(([tip, pip]) => d(lm[tip], wrist) > d(lm[pip], wrist) * 1.12)
+  );
+}
+
 /**
  * Menghitung jumlah jari yang terentang dari 21 landmark tangan.
  *
@@ -198,20 +230,10 @@ export const CONFIG = {
  * @returns {number} 0..5
  */
 export function countFingers(lm) {
-  if (!lm || lm.length < 21) return 0;
-  const wrist = lm[0];
-  const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
-  // [ujung, sendi kedua] untuk jempol, telunjuk, tengah, manis, kelingking.
-  const pairs = [
-    [4, 3],
-    [8, 6],
-    [12, 10],
-    [16, 14],
-    [20, 18],
-  ];
+  const st = fingerStates(lm);
   let n = 0;
-  for (const [tip, pip] of pairs) {
-    if (d(lm[tip], wrist) > d(lm[pip], wrist) * 1.12) n += 1;
+  for (let i = 0; i < st.length; i += 1) {
+    if (st[i]) n += 1;
   }
   return n;
 }
