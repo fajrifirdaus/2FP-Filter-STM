@@ -14,6 +14,9 @@ Mata kuliah IF25-40305 Sistem Teknologi Multimedia. Tugas Besar.
 | Muhammad Fajri Firdaus | 123140050 |
 | Muhammad Piela Nugraha | 123140200 |
 
+## Link Filter
+Link : https://fajrifirdaus.github.io/2FP-Filter-STM/ 
+
 ## Cara menjalankan
 
 Aplikasi ini butuh kamera dan mikrofon, jadi harus dibuka lewat alamat
