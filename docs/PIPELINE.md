@@ -387,7 +387,7 @@ Dari delapan rekaman angklung sungguhan, satu berkas untuk satu nada. Karena sud
 
 Total semuanya sekitar 700 KB, kecil untuk ukuran berkas suara.
 
-Sumbernya rekaman angklung Bandung dari repositori Koomet/angklung, karya "Parking Sun" di Freesound, lisensi CC BY 3.0. Lisensi ini mewajibkan pencantuman nama pencipta, jadi atribusinya ditampilkan di footer aplikasi dan ada di berkas `assets/audio/ATRIBUSI-AUDIO.md`.
+Sumbernya rekaman angklung Bandung dari repositori Koomet/angklung, karya "Parking Sun" di Freesound, lisensi CC BY 3.0. Lisensi ini mewajibkan pencantuman nama pencipta, jadi atribusinya ditampilkan di panel Panduan aplikasi dan ada di berkas `assets/audio/ATRIBUSI-AUDIO.md`.
 
 ### Jalur suaranya
 
@@ -414,9 +414,10 @@ Perhatikan mikrofon tidak punya panah ke speaker. Itu disengaja, dan alasannya a
 |---|---|---|
 | Volume keseluruhan | 0,85 | disisakan ruang supaya tidak pecah |
 | Volume satu ketukan | 0,5 | dasar, nanti dikali nilai kekuatan |
-| Porsi gema | 0,32 | 32% suara dikirim ke gema, 68% tetap kering |
+| Porsi gema | 0,32 | jalur kering tetap penuh (1,0), ditambah 32% sinyal gema secara paralel (untuk mikrofon: 0,32 x 0,8 = 0,256) |
 | Panjang gema | 1,8 detik | terasa seperti ruang kelas, bukan seperti gua |
 | Dengar suara sendiri | **mati** | kalau hidup, mikrofon menangkap suara speaker lalu diperkuat lagi, hasilnya lengkingan menyakitkan telinga |
+| Mikrofon aktif | **hidup** (bisa dimatikan) | bisa dimatikan lewat tombol Mic, pintasan `M`, atau tab Pengaturan kalau ingin bermain angklung saja |
 | Volume mikrofon | 1,0 | dipakai apa adanya |
 
 Setelan "dengar suara sendiri" dibuat mati secara bawaan. Kalau pengguna ingin mendengar suaranya sendiri, harus memakai headphone dan menyalakannya sendiri. Ini pilihan yang aman, bukan kelalaian.
@@ -454,42 +455,42 @@ Kanvas dilukis berlapis, seperti menumpuk kertas transparan. Yang dilukis terakh
 
 | Lapisan | Isinya |
 |---|---|
-| 1 (paling bawah) | gambar kamera, dibalik kiri-kanan seperti bercermin |
-| 2 | gradasi gelap di bagian bawah layar, supaya batang visualizer terbaca |
-| 3 | 48 batang visualizer bambu |
-| 4 | kerangka tangan, 21 titik per tangan |
-| 5 | angklung bambu, per tangan |
-| 6 | partikel not balok yang beterbangan |
-| 7 (paling atas) | label nada di bawah angklung |
+| 1 (paling bawah) | gambar kamera, dibalik kiri-kanan seperti bercermin (bila mode cermin aktif) |
+| 2 | gradasi gelap di bagian bawah layar dan garis denyut vokal, supaya batang visualizer terbaca |
+| 3 | 48 batang visualizer bambu simetris dari tengah, lengkap dengan puncak (*peak-hold*) |
+| 4 | cincin riak ketukan di belakang angklung |
+| 5 | kerangka tangan, 21 titik per tangan |
+| 6 | angklung bambu per tangan beserta lencana nada di bawah tabung dasar |
+| 7 (paling atas) | partikel not balok yang beterbangan |
 
 Kerangka tangan sengaja dilukis **sebelum** angklung. Kalau dibalik, angklung akan menutupi seluruh tangan dan titik sendinya tidak kelihatan lagi.
 
 ### 10a. Kerangka tangan
 
-21 titik disambung jadi kerangka yang mirip tangan sungguhan:
+21 titik disambung jadi kerangka yang mirip tangan sungguhan dan dikelompokkan dalam dua goresan (batch) supaya ringan:
 
-| Bagian | Sambungan titik | Warna |
+| Bagian | Sambungan titik | Tampilan |
 |---|---|---|
-| Jempol | 0 ke 1, 1 ke 2, 2 ke 3, 3 ke 4 | oranye |
-| Telunjuk | 0 ke 5, 5 ke 6, 6 ke 7, 7 ke 8 | biru |
-| Jari tengah | 9 ke 10, 10 ke 11, 11 ke 12 | biru |
-| Jari manis | 13 ke 14, 14 ke 15, 15 ke 16 | biru |
-| Kelingking | 0 ke 17, 17 ke 18, 18 ke 19, 19 ke 20 | biru |
-| Tulang telapak | 5 ke 9, 9 ke 13, 13 ke 17 | biru |
+| Tulang telapak | 0 ke 1, 0 ke 5, 0 ke 17, 5 ke 9, 9 ke 13, 13 ke 17 | warna redup mengikuti tema |
+| Jempol | 1 ke 2, 2 ke 3, 3 ke 4 | redup bila tertekuk, menyala terang/emas bila terangkat |
+| Telunjuk | 5 ke 6, 6 ke 7, 7 ke 8 | redup bila tertekuk, menyala terang/emas bila terangkat |
+| Jari tengah | 9 ke 10, 10 ke 11, 11 ke 12 | redup bila tertekuk, menyala terang/emas bila terangkat |
+| Jari manis | 13 ke 14, 14 ke 15, 15 ke 16 | redup bila tertekuk, menyala terang/emas bila terangkat |
+| Kelingking | 17 ke 18, 18 ke 19, 19 ke 20 | redup bila tertekuk, menyala terang/emas bila terangkat |
 
-Titik pergelangan diberi warna hijau dan label angka 0, karena itu titik acuan untuk posisi dan goyangan. Ujung jari digambar lebih besar daripada sendi tengah, supaya tangan terlihat punya arah.
+Warna kerangka mengikuti tema panggung (`saung`, `senja`, atau `malam`). Jari yang terdeteksi terangkat memakai rumus yang sama dengan `countFingers` dan langsung menyala terang beserta aura tipis di ujungnya, sehingga pengguna bisa melihat jari mana yang sedang dibaca. Titik pergelangan (indeks 0) ditandai dengan cincin warna aksen sebagai acuan posisi dan goyangan.
 
-Fitur ini bisa dimatikan kalau nanti terasa terlalu ramai waktu rekaman. Caranya mengubah satu baris di `js/config.js`.
+Fitur ini bisa dimatikan langsung dari tombol **Kerangka** di dock bawah, pintasan keyboard `L`, tab **Pengaturan**, atau lewat `CONFIG.video.showLandmarks` di `js/config.js`.
 
 ### 10b. Angklung bambu
 
 Menempel di pergelangan. Besarnya mengikuti besar tangan di layar:
 
 ```
-ukuran = besar tangan dikali 9, dibatasi antara 0,7 sampai 1,5
+ukuran = besar tangan dikali 9,2, dibatasi antara 0,75 sampai 1,5
 ```
 
-Jadi kalau tangan mendekat ke kamera, angklung ikut membesar. Kalau menjauh, ikut mengecil. Ini membuat efeknya terasa menempel, bukan tempelan.
+Jadi kalau tangan mendekat ke kamera, angklung ikut membesar. Kalau menjauh, ikut mengecil. Posisi, ukuran, dan kemiringan juga dihaluskan lewat interpolasi di antara jeda deteksi 83 milidetik supaya gerakan terlihat mulus. Ini membuat efeknya terasa menempel, bukan tempelan.
 
 Lima tabung per angklung. Jumlah tabung yang menyala menunjukkan nada aktif:
 
@@ -499,43 +500,43 @@ tabung menyala = (nomor nada dibagi 4, ambil sisanya) ditambah 1
 
 Hasilnya: Do menyalakan 1 tabung, Re 2, Mi 3, Fa 4, lalu Sol kembali menyalakan 1, dan seterusnya. Jadi dua tangan bisa menampilkan pola yang berbeda.
 
-Kemiringan angklung mengikuti arah goyangan, dibatasi sekitar 18 derajat supaya tidak jungkir. Saat dibunyikan, tabung yang menyala diberi cahaya yang berdenyut.
+Kemiringan angklung mengikuti arah goyangan sekitar 16 derajat (0,28 radian, dibatasi maksimal sekitar 24 derajat / 0,42 radian) supaya tidak jungkir. Saat dibunyikan, muncul aura radial, lengkungan arah goyangan, kilau tepi yang meluruh alami hingga padam saat diam, serta getaran mikro tabung (geseran sekitar 10,8 Hz dan kemiringan sekitar 9,2 Hz). Di bawah tabung dasar terdapat lencana nada aktif.
 
 ### 10c. Partikel not balok
 
-Muncul dari ujung tabung setiap ada ketukan:
+Muncul dari ujung tabung setiap ada ketukan (bersamaan dengan satu cincin riak ketukan, maksimal 16 riak di memori):
 
 ```
-jumlah partikel = 5 ditambah (kekuatan dikali 8)
+jumlah partikel = 4 ditambah pembulatan(kekuatan dikali 5)
 ```
 
-Jadi ketukan pelan memunculkan sekitar 5 not, ketukan kuat sekitar 14 not. Kecepatannya 90 sampai 260 piksel per detik, menyebar ke atas, melayang naik sedikit, lalu melambat karena gesekan udara.
+Dengan rentang kekuatan 0,9 sampai 1,15, setiap ketukan memunculkan sekitar 9 sampai 10 partikel (satu berupa nama nada dan sisanya simbol not `♪ ♫ ♬`). Kecepatannya 75 sampai sekitar 260 piksel per detik pada kekuatan normal (hingga sekitar 288 piksel per detik pada kekuatan maksimum 1,15), menyebar ke atas dengan ayunan halus, lalu melambat karena gesekan udara.
 
-Ada batas 420 partikel di memori. Kalau lewat, yang paling tua dibuang. Tanpa batas ini, menggoyang cepat selama satu menit akan menghabiskan memori dan aplikasi tersendat.
+Ada batas **110 partikel** di memori. Kalau lewat, yang paling tua dibuang. Tanpa batas ini, menggoyang cepat dalam waktu lama bisa membebani gambar. Efek partikel dan riak juga bisa dimatikan lewat tab **Pengaturan** (`CONFIG.video.showParticles`).
 
 ### 10d. Visualizer bambu
 
-48 batang di bawah layar. Tingginya mengikuti spektrum mikrofon, yaitu daftar isi bunyi dari nada rendah ke tinggi:
+48 batang di bawah layar, disusun **simetris dari tengah** (nada rendah di tengah, merambat ke kiri dan kanan) lengkap dengan titik puncak (*peak-hold*):
 
 ```
-nomor isi  = (nomor batang dibagi 48) dikali (setengah jumlah isi)
-tinggi     = (nilai isi dibagi 255) dipangkatkan 0,75, lalu dikali 0,85
-tinggi minimum = kekerasan suara dikali 0,55
-tinggi akhir   = yang lebih besar antara keduanya
+jarak pusat    = jarak batang dari tengah layar (0 di tengah, 1 di tepi)
+nomor isi      = (jarak pusat dipangkatkan 1,25) dikali (42% jumlah isi spektrum)
+tinggi         = (nilai isi dibagi 255) dipangkatkan 0,72, lalu dikali 0,88
+tinggi minimum = kekerasan suara dikali (0,58 dikurangi jarak pusat x 0,28)
+tinggi akhir   = yang lebih besar antara keduanya, lalu dihaluskan naik/turun
 ```
 
 Tiga hal yang memengaruhi visualizer:
 
-**Kenapa hanya setengah isi spektrum?** Karena suara manusia ada di bagian rendah sampai tengah. Setengah sisanya hanya derau tinggi yang tidak menarik dilihat.
+**Kenapa hanya 42% isi spektrum?** Karena suara manusia ada di bagian rendah sampai tengah. Sisanya didominasi derau frekuensi tinggi yang kurang menarik dilihat. Pemetaan melengkung (`pangkat 1,25`) memberi ruang lebih lega untuk vokal di bagian tengah.
 
-**Kenapa dipangkatkan 0,75?** Supaya suara pelan tetap kelihatan. Tanpa itu, orang yang bicara biasa akan menghasilkan batang yang hampir tidak bergerak.
+**Kenapa dipangkatkan 0,72?** Supaya suara pelan tetap kelihatan. Tanpa itu, orang yang bicara biasa akan menghasilkan batang yang hampir tidak bergerak.
 
-**Kenapa ada tinggi minimum?** Supaya batangnya tetap bergerak sedikit walau suaranya sangat pelan, jadi tidak terlihat seperti aplikasi yang mati.
+**Kenapa ada tinggi minimum?** Supaya batangnya tetap bergerak sedikit walau suaranya sangat pelan, dengan denyut lebih terasa di tengah (`0,58`) dan melandai ke tepi (`0,30`), jadi tidak terlihat seperti aplikasi yang mati.
 
 ### 10e. Tema dan gradasi yang disimpan
 
-Pada versi tampilan baru, warna panggung bisa diganti lewat tab Pengaturan. Ada
-dua tema, `saung` dan `malam`.
+Pada versi tampilan baru, warna panggung bisa diganti lewat tab Pengaturan. Ada tiga tema: `saung` (Saung Bambu), `senja` (Senja Sunda), dan `malam` (Panggung Malam).
 
 Gradasi yang dipakai berulang tidak dibuat ulang setiap frame, melainkan disimpan
 dan dipakai ulang lewat `ensureGradients()`. Kuncinya adalah nama tema ditambah
@@ -599,6 +600,8 @@ Angka 1 milidetik hanya menunjukkan jeda pemrosesan, bukan jeda dari gerakan tan
 |---|---|
 | Ketukan | berapa ketukan sejak kamera dinyalakan |
 | Nada kiri | jumlah jari dan nada tangan kiri, atau tulisan "bisu" / "tahan" |
+| Nada kanan | jumlah jari dan nada tangan kanan, atau tulisan "bisu" / "tahan" |
+| Strip 8 tuts | menyorot nada aktif, nada target panduan lagu, dan berkilau saat ketukan berbunyi |
 
 ---
 
@@ -686,11 +689,13 @@ Hasilnya satu berkas berisi gambar dan suara yang sinkron, karena keduanya diamb
 
 ### Pengguna memilih format sendiri
 
-Sebelum menekan Rekam, ada pilihan di atas tombol:
+Sebelum menekan Rekam, pengguna bisa memilih format lewat tombol cepat `MP4` / `WebM` di samping tombol Rekam pada control dock, atau lewat pilihan radio lengkap beserta keterangannya di tab **Pengaturan** (keduanya selalu tersinkron):
 
 ```
-Format rekaman:  ( ) MP4   ( ) WebM     H.264 + AAC, bisa diputar di HP dan WhatsApp.
+Format:  ( ) MP4   ( ) WebM     H.264 + AAC, bisa diputar di HP dan WhatsApp.
 ```
+
+Selain merekam video, tersedia juga tombol **Foto** (pintasan `P`) untuk menyimpan satu frame kanvas panggung sebagai berkas PNG.
 
 | Pilihan | Isi berkas | Kapan dipakai |
 |---|---|---|
@@ -779,13 +784,12 @@ Saya sendiri sempat terjebak di sini. Pengukuran pertama saya menyimpulkan berka
 
 | Langkah | Berkas skrip | Yang dikerjakan |
 |---|---|---|
-| 1 | `ffmpeg` | ubah semua mp3 jadi satu format seragam: mono, 44,1 kHz, 16 bit |
-| 2 | `ukur_angklung_koomet.py` | ukur tinggi nada tiap berkas |
-| 3 | `cek_spektrum_koomet.py` | periksa dengan cara kedua, puncak spektrum, sebagai pembanding |
-| 4 | `periksa_struktur_koomet.py` | lihat bentuk amplop, pastikan satu pukulan atau banyak |
-| 5 | `siapkan_nada_koomet.py` | ukur nada dasar, sesuaikan dengan nada target, normalkan kenyaringan |
-| 6 | `cek_spektrum.py` | periksa ulang dengan cara berbeda sebagai pembanding |
-| 7 | `test/browsertest.html` | uji di browser: putar tiap nada, bandingkan dengan acuan |
+| 1 | `ffmpeg` | ubah berkas sumber jadi satu format seragam: mono, 44,1 kHz, 16 bit |
+| 2 | `test/ukur_nada.py`, `test/ukur_nada2.py` | ukur tinggi nada tiap berkas (autokorelasi dan skor harmonik tahan salah oktaf) |
+| 3 | `test/cek_spektrum_koomet.py` | periksa puncak spektrum tiap berkas sumber sebagai pembanding |
+| 4 | `test/periksa_struktur_koomet.py` | lihat bentuk amplop, pastikan satu pukulan atau banyak |
+| 5 | `test/siapkan_nada_koomet.py` | ukur nada dasar, sesuaikan dengan nada target, normalkan kenyaringan, lalu verifikasi ulang |
+| 6 | `test/browsertest.html` | uji di browser: putar tiap nada, bandingkan dengan acuan |
 
 ### 13c. Cara mengukur tinggi nada
 
@@ -823,7 +827,7 @@ ffmpeg -af asetrate=44100 x rasio, aresample=44100
 
 Kelebihannya sederhana dan tidak menimbulkan suara aneh. Kekurangannya, panjang berkas ikut berubah sedikit. Untuk pergeseran di bawah satu semiton, perubahannya tidak terdengar.
 
-Pergeseran terbesar yang dipakai cuma 0,85 semiton, yaitu pada nada Si. Semua nada lain digeser kurang dari 0,25 semiton.
+Pergeseran terbesar yang dipakai adalah 0,93 semiton, yaitu pada nada La. Semua nada lain digeser kurang dari 0,25 semiton.
 
 ### 13g. Hasil akhirnya
 
@@ -874,7 +878,7 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 | Lama jumlah jari harus stabil | 180 milidetik |
 | Ambang jari dianggap terentang | 1,12 kali jarak sendi kedua |
 | Jendela riwayat goyangan | 420 milidetik |
-| Ayunan minimum | 0,12 kali lebar tangan |
+| Ayunan minimum | 0,12 kali lebar tangan (bawaan; dapat diatur 0,07 sampai 0,22 di Pengaturan) |
 | Jarak antar ketukan | 95 milidetik |
 | Rentang kekuatan ketukan | 0,9 sampai 1,15 |
 | Ayunan dianggap kuat | 1,2 kali lebar tangan |
@@ -884,12 +888,14 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 | Setelan | Nilai |
 |---|---|
 | Lebar kanvas | 720 piksel |
+| Tema warna panggung | `saung` (bawaan), `senja`, atau `malam` |
 | Tabung per angklung | 5 |
-| Batang visualizer | 48 |
-| Tampilkan kerangka tangan | ya |
-| Gambar dicerminkan | ya |
-| Batas jumlah partikel | 420 |
-| Getaran cahaya | 9 kali per detik |
+| Batang visualizer | 48 (simetris dari tengah + *peak-hold*) |
+| Tampilkan kerangka tangan | ya (bisa dimatikan lewat tombol Kerangka, pintasan `L`, atau Pengaturan) |
+| Tampilkan partikel & riak | ya (bisa dimatikan di Pengaturan) |
+| Gambar dicerminkan | ya (bisa dimatikan lewat tombol Cermin atau Pengaturan) |
+| Batas jumlah partikel | 110 (dan maksimal 16 cincin riak) |
+| Getaran visual tabung | geseran ~10,8 Hz, kemiringan ~9,2 Hz (cahaya meluruh linear) |
 
 ### Suara
 
@@ -897,9 +903,10 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 |---|---|
 | Volume keseluruhan | 0,85 |
 | Volume satu ketukan | 0,5 |
-| Porsi gema | 0,32 |
+| Porsi gema | 0,32 (paralel di atas jalur kering 1,0; mikrofon 0,256) |
 | Panjang gema | 1,8 detik |
 | Dengar suara sendiri | mati |
+| Mikrofon aktif | hidup secara bawaan (bisa dimatikan lewat tombol Mic, pintasan `M`, atau Pengaturan) |
 | Volume mikrofon | 1,0 |
 | Ambang pembatas puncak | −8 dB |
 | Rasio pembatas puncak | 12:1 |
@@ -915,6 +922,7 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 | Format WebM | VP9 untuk gambar, Opus untuk suara |
 | Gambar per detik | 20 |
 | Bitrate | 4 Mbps |
+| Foto panggung | PNG dari kanvas (tombol Foto / pintasan `P`) |
 
 ### Deteksi tangan
 
@@ -928,7 +936,7 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 
 ## 15. Batasan dan karakteristik sistem
 
-1. **Bunyinya rekaman orang lain, bukan rekaman sendiri.** Delapan berkas angklung Bandung karya "Parking Sun" dari repositori Koomet/angklung, lisensi CC BY 3.0. Lisensi ini mewajibkan pencantuman nama pencipta, jadi atribusinya ada di footer aplikasi dan di `assets/audio/ATRIBUSI-AUDIO.md`.
+1. **Bunyinya rekaman orang lain, bukan rekaman sendiri.** Delapan berkas angklung Bandung karya "Parking Sun" dari repositori Koomet/angklung, lisensi CC BY 3.0. Lisensi ini mewajibkan pencantuman nama pencipta, jadi atribusinya ada di panel Panduan aplikasi dan di `assets/audio/ATRIBUSI-AUDIO.md`.
 2. **Nada dasar angklung lemah, parsialnya kuat.** Pengukuran nada bisa meleset dua oktaf kalau langsung mengambil puncak terkuat. Aplikasi mengatasinya dengan melipat puncak ke register label, tapi ini tetap perlu disebut karena pernah membuat pengukuran pertama saya salah baca.
 3. **Tiga berkas harus digeser nadanya.** a4.wav menyimpang 93 sen dari A4, d4.wav 22 sen, g4.wav 18 sen. Pergeseran terbesar 0,93 semiton, jadi warna bambunya masih terjaga.
 4. **Masih ada selisih nada**, tapi kecil: paling besar 1,0 sen setelah penyesuaian. Ini sudah di bawah ambang yang bisa didengar.
@@ -941,7 +949,7 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 8d. **FPS 41 sampai 45 hanya terukur di laptop uji** dengan kartu grafis terpadu Intel Iris Xe. Laptop lain bisa lebih cepat atau lebih lambat. Angka di laporan harus hasil ukur di perangkat yang dipakai demo.
 8e. **Format MP4 tidak tersedia di Firefox.** Pilihannya otomatis nonaktif, dan aplikasi memakai WebM.
 9. **Angka FPS di laporan harus dari laptop asli**, bukan dari lingkungan uji tanpa kamera.
-10. **Lisensi CC BY 3.0 mewajibkan atribusi.** Nama pencipta, judul sampel, dan alamat sumber wajib dicantumkan. Berkas asli yang belum diubah disimpan di `assets/audio/_mentah/` untuk bisa diproses ulang, dan statusnya tetap milik penciptanya.
+10. **Lisensi CC BY 3.0 mewajibkan atribusi.** Nama pencipta, judul sampel, dan alamat sumber wajib dicantumkan. Folder berkas mentah (`assets/audio/_mentah/`) sengaja dikecualikan dari repositori lewat `.gitignore`, tetapi dapat ditempatkan kembali di lokasi tersebut bila ingin memproses ulang dengan `test/siapkan_nada_koomet.py`, dan statusnya tetap milik penciptanya.
 
 ---
 
@@ -953,7 +961,7 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 >
 > Bunyinya memakai delapan rekaman angklung Bandung berlisensi CC BY 3.0, satu berkas untuk satu nada, dalam tangga nada C mayor. Ada gema panggung sebesar tiga puluh dua persen dan pembatas puncak supaya tidak pecah.
 >
-> Gambarnya terdiri dari tujuh lapisan: kamera, gradasi gelap, batang visualizer, kerangka tangan, angklung bambu, not balok yang beterbangan, dan label nada. Mikrofon menggerakkan visualizer dan memberi gema, tapi tidak dikirim ke speaker supaya tidak terjadi lengkingan.
+> Gambarnya terdiri dari tujuh lapisan: kamera, gradasi gelap, batang visualizer simetris, cincin riak ketukan, kerangka tangan, angklung bambu beserta lencana nada, dan partikel not balok yang beterbangan. Mikrofon menggerakkan visualizer dan memberi gema, tapi tidak dikirim ke speaker supaya tidak terjadi lengkingan.
 >
 > Deteksi tangan dijalankan dua belas kali per detik, bukan setiap frame, karena satu kali deteksi memakan lima puluh sampai tujuh puluh milidetik. Frame di antaranya hanya menggambar, sehingga tampilan berjalan sekitar empat puluh kali per detik. Ini hasil pengukuran, sebelum dibatasi hanya dua puluh satu.
 >
@@ -963,7 +971,7 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 
 ## 17. Pengujian dan verifikasi
 
-Angka dan fungsi sistem dapat diperiksa kembali melalui pengujian berikut.
+Angka dan fungsi sistem dapat diperiksa kembali melalui pengujian yang tersedia di repositori saat ini.
 
 | Uji | Cara menjalankan | Yang dibuktikan |
 |---|---|---|
@@ -971,24 +979,18 @@ Angka dan fungsi sistem dapat diperiksa kembali melalui pengujian berikut.
 | Delapan nada | `test/browsertest.html` | semua berkas termuat, nadanya sesuai acuan |
 | Jalur gestur | `test/gesturetest.html` | jari jadi nada, goyangan jadi ketukan |
 | Rekaman | `test/recordtest.html` | kanvas dan suara jadi satu berkas |
-| Kerasnya bunyi | `test/strengthtest.html` | kekuatan tidak berubah karena FPS |
 | Besar ayunan | `test/amptest.html` | angka ayunan nyata dalam satuan kode |
-| Keterlambatan data | `test/chunkdelay.html` | kapan data pertama tiba, MP4 dibanding WebM |
-| Panjang rekaman | `test/durationtest.html` | panjang rekaman sama dengan waktu sebenarnya |
-| Ukuran deteksi | `test/bench_deteksi3.html` | waktu deteksi per ukuran gambar, diukur dengan jeda grafis |
 | Beban per tahap | `js/profiler.js` lewat `window.__dbg.profiler.laporan()` | porsi waktu tiap tahap |
-| Cara gambar tabung | `test/banding_versi.html` | tiga versi gambar angklung, waktu dan jumlah warna |
-| Beban tiap operasi kanvas | `test/diagnosa_berat.html` | mana operasi gambar yang sebenarnya mahal |
-| Ukur nada sumber | `py -3 test/ukur_angklung_koomet.py "folder"` | tinggi nada tiap berkas asli |
+| Ukur nada (autokorelasi) | `py -3 test/ukur_nada.py` | tinggi nada tiap berkas memakai autokorelasi |
+| Ukur nada (tahan oktaf) | `py -3 test/ukur_nada2.py` | tinggi nada memakai autokorelasi + skor harmonik |
 | Bentuk amplop | `py -3 test/periksa_struktur_koomet.py "folder" do.wav` | satu pukulan atau banyak |
-| Siapkan 8 nada | `py -3 test/siapkan_nada_koomet.py` | menyusun dan menyesuaikan dari berkas sumber |
+| Siapkan 8 nada | `py -3 test/siapkan_nada_koomet.py` | menyusun, menyesuaikan, dan memverifikasi 8 berkas WAV |
 | Puncak spektrum | `py -3 test/cek_spektrum_koomet.py "folder"` | nada dasar dibanding puncak terkuat |
 
-Beberapa halaman uji butuh server lokal dan satu skrip tambahan:
+Halaman uji browser dijalankan lewat server lokal:
 
 ```
-jalankan-lokal.bat                  untuk menyalakan server
-py -3 test/ingest_server.py 8018    penerima berkas untuk diperiksa ffprobe
+jalankan-lokal.bat                  untuk menyalakan server lokal
 ```
 
-Hasil pemeriksaan masuk ke folder `test/out/`.
+Catatan: beberapa skrip eksperimen satu kali pakai pada tahap pengembangan (seperti uji benchmark ukuran deteksi, perbandingan metode gambar tabung, diagnosa kanvas, dan keterlambatan chunk rekaman yang hasilnya dicatat di bagian 4b, 11b, dan 12) sudah dibersihkan dari folder `test/` pada repositori akhir. Hasil pemeriksaan otomatis bila dijalankan ulang masuk ke folder `test/out/`.
