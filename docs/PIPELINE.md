@@ -1,8 +1,4 @@
-# Pipeline AngklungGesture: Cara Kerja Aplikasi dari Awal sampai Akhir
-
-Dokumen ini menjelaskan bagaimana aplikasi bekerja, langkah demi langkah. Ditulis supaya bisa dibaca oleh anggota kelompok yang belum pernah menyentuh kode, dan tetap berguna saat ditanya dosen waktu showcase.
-
-Prinsip penulisannya satu: kalau ada istilah teknis, langsung dijelaskan artinya di tempat itu juga. Jadi tidak perlu menghafal kamus dulu.
+# Pipeline AngklungGesture: Alur Kerja Sistem
 
 Semua angka di sini diambil dari kode yang benar-benar dipakai, bukan perkiraan. Kalau nanti kode diubah, angka di dokumen ini juga harus diubah. Cara memeriksanya ada di bagian terakhir.
 
@@ -29,8 +25,6 @@ Ditambah dua hal yang tidak ada di angklung asli: suara penyanyi diberi gema, da
 ---
 
 ## 2. Kamus istilah singkat
-
-Bagian ini boleh dilewati dulu, dan dibuka lagi kalau nanti ada kata yang terasa asing.
 
 | Istilah | Artinya dalam bahasa sehari-hari |
 |---|---|
@@ -238,8 +232,6 @@ Nomor titik yang dipakai aplikasi:
 
 ### Dua jebakan yang sudah ditangani
 
-Ini bagian yang kalau salah, aplikasi rusak dan bingung mencari sebabnya. Jadi sudah dibereskan dari awal.
-
 **Jebakan pertama: cap waktu harus selalu naik.** Mode VIDEO menolak cap waktu yang mundur atau sama dengan sebelumnya. Satu pelanggaran saja membuat mesin di dalam MediaPipe error, dan tidak bisa pulih sendiri. Karena itu cap waktunya dipaksa selalu naik: dipakai nilai terbesar antara waktu sekarang dan waktu terakhir ditambah satu.
 
 **Jebakan kedua: alamat berkas harus lengkap.** MediaPipe mengambil model dan mesinnya dengan cara menyisipkan berkas tambahan ke halaman. Kalau alamatnya relatif, aplikasi rusak begitu dipasang di dalam subfolder, misalnya saat diunggah ke GitHub Pages. Karena itu semua alamat dibentuk dari alamat halaman itu sendiri.
@@ -284,7 +276,7 @@ Dengan penstabil, hanya perubahan yang bertahan yang dianggap sungguhan. 180 mil
 | 0 jari | tidak berbunyi | 0 jari | tidak berbunyi |
 | 5 jari | tahan nada terakhir | 5 jari | tahan nada terakhir |
 
-Dua aturan yang perlu dijelaskan karena sering ditanya:
+Dua aturan yang digunakan:
 
 **Kenapa 0 jari berarti diam?** Tangan menggenggam adalah isyarat alami untuk berhenti. Kalau digenggam tapi tetap berbunyi, terasa aneh.
 
@@ -344,8 +336,6 @@ Dengan pembagian ini, orang yang berdiri jauh dan orang yang berdiri dekat mengh
 
 ### Kenapa bunyi bisa tiba-tiba kecil
 
-Ini kejadian nyata yang sudah diperbaiki, dan ceritanya perlu dicatat karena menjelaskan cara berpikirnya.
-
 Setiap ketukan membawa nilai kekuatan antara 0,9 sampai 1,15 yang mengalikan volume. Versi pertama menghitung nilai itu dari **kecepatan antar frame**.
 
 Masalahnya, kecepatan antar frame bergantung pada FPS. Pada 16 FPS, jarak antar frame lebar, jadi kecepatannya terlihat besar. Pada 30 FPS, jarak antar frame rapat, jadi kecepatannya terlihat kecil padahal tangannya bergerak sama cepat.
@@ -382,7 +372,7 @@ Berkas: `js/audio_fx.js`
 
 Dari delapan rekaman angklung sungguhan, satu berkas untuk satu nada. Karena sudah satu berkas per nada, setiap berkas diputar pada kecepatan asli. Tidak ada pengubahan nada sama sekali.
 
-Ini penting. Kalau satu berkas dipakai untuk banyak nada, berkasnya harus dipercepat atau diperlambat, dan suara bambu akan berubah seperti suara tupai. Dengan delapan berkas terpisah, masalah itu tidak ada.
+ Kalau satu berkas dipakai untuk banyak nada, berkasnya harus dipercepat atau diperlambat, dan suara bambu akan berubah seperti suara tupai. Dengan delapan berkas terpisah, masalah itu tidak ada.
 
 | Nada | Berkas | Nama asli | Panjang |
 |---|---|---|---|
@@ -450,7 +440,7 @@ Ditambah **tremolo 9 Hz selama 0,45 detik** dengan kedalaman 18%. Tremolo artiny
 
 Ada limiter dengan ambang −8 dB dan rasio 12:1. Artinya kalau volume melewati batas itu, kelebihannya ditekan 12 kali lebih kuat. Gunanya mencegah suara pecah saat ketukan beruntun menumpuk.
 
-Catatan jujur: limiter ini pernah saya uji dengan cara membandingkan rekaman bersuara dan tanpa limiter. Hasilnya limiter hanya menambah sekitar 3,3 dB, dan **bukan** penyebab bunyi mengecil yang dibahas di bagian 8. Yang menyebabkan itu nilai kekuatan, dan sudah diperbaiki.
+Pengujian dengan membandingkan rekaman bersuara dan tanpa limiter menunjukkan: Hasilnya limiter hanya menambah sekitar 3,3 dB, dan **bukan** penyebab bunyi mengecil yang dibahas di bagian 8. Yang menyebabkan itu nilai kekuatan, dan sudah diperbaiki.
 
 ---
 
@@ -534,7 +524,7 @@ tinggi minimum = kekerasan suara dikali 0,55
 tinggi akhir   = yang lebih besar antara keduanya
 ```
 
-Tiga hal yang perlu dijelaskan:
+Tiga hal yang memengaruhi visualizer:
 
 **Kenapa hanya setengah isi spektrum?** Karena suara manusia ada di bagian rendah sampai tengah. Setengah sisanya hanya derau tinggi yang tidak menarik dilihat.
 
@@ -601,7 +591,7 @@ Yang ditampilkan aplikasi adalah **jeda pemrosesan**, yaitu waktu dari frame mas
 
 Ini **bukan** jeda dari gerakan tangan sampai mata melihat efeknya. Jeda itu tidak bisa diukur dari dalam halaman, karena browser tidak memberi tahu kapan kamera sebenarnya menangkap gambar.
 
-Perbedaan ini perlu disebut waktu showcase. Kalau tidak disebut, angka 1 milidetik bisa disalahartikan sebagai "gerakan sampai efek cuma 1 milidetik", padahal itu tidak mungkin.
+Angka 1 milidetik hanya menunjukkan jeda pemrosesan, bukan jeda dari gerakan tangan sampai efek terlihat.
 
 ### Angka lain di layar
 
@@ -614,7 +604,7 @@ Perbedaan ini perlu disebut waktu showcase. Kalau tidak disebut, angka 1 milidet
 
 ## 11b. Eksperimen yang menentukan kecepatan
 
-Bagian ini mencatat percobaan yang benar-benar dilakukan, termasuk yang gagal. Tujuannya supaya kalau ada yang bertanya "kenapa begitu, bukan begini", jawabannya sudah ada beserta angkanya.
+Bagian ini mencatat percobaan yang dilakukan dan hasil pengukurannya.
 
 ### 11b-1. Apakah ukuran gambar untuk deteksi berpengaruh?
 
@@ -648,7 +638,7 @@ Pelajaran yang bisa dipakai di laporan: mengukur pekerjaan kartu grafis dengan j
 
 ### 11b-3. Tiga cara menggambar tabung angklung, dan mana yang dipilih
 
-Bagian gambar juga diuji, karena awalnya dikira penyebab lambat. Ternyata bukan, tapi perbandingannya tetap berguna.
+Bagian gambar juga diuji untuk mengetahui pengaruhnya terhadap waktu pemrosesan.
 
 | Cara | Waktu | Ciri |
 |---|---|---|
@@ -678,7 +668,7 @@ Setelah dibongkar satu per satu, penyebabnya jelas:
 
 Jadi menempel gambar itu sendiri sudah jauh lebih mahal daripada menggambar sepuluh bentuk bergradasi. Pelajaran: pada kanvas 2D, menggambar bentuk sederhana lebih murah daripada `drawImage`, apalagi kalau gambarnya diperbesar.
 
-Percobaan ini dibuang, tapi dicatat di sini supaya tidak ada yang mengulanginya.
+Percobaan ini tidak digunakan karena hasilnya lebih lambat.
 
 ## 12. Tahap 8: Merekam hasil
 
@@ -856,8 +846,6 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 
 ## 14. Semua setelan dalam satu tempat
 
-Bagian ini untuk yang ingin mengubah sesuatu tanpa membaca seluruh dokumen.
-
 ### Kamera dan suara masuk
 
 | Setelan | Nilai |
@@ -938,9 +926,7 @@ Bagian ini untuk yang ingin mengubah sesuatu tanpa membaca seluruh dokumen.
 
 ---
 
-## 15. Hal-hal yang perlu disebut waktu showcase
-
-Bagian ini ditulis supaya penjelasan kita tidak melebih-lebihkan. Kalau dosen bertanya soal kelemahan, jawabannya sudah ada di sini.
+## 15. Batasan dan karakteristik sistem
 
 1. **Bunyinya rekaman orang lain, bukan rekaman sendiri.** Delapan berkas angklung Bandung karya "Parking Sun" dari repositori Koomet/angklung, lisensi CC BY 3.0. Lisensi ini mewajibkan pencantuman nama pencipta, jadi atribusinya ada di footer aplikasi dan di `assets/audio/ATRIBUSI-AUDIO.md`.
 2. **Nada dasar angklung lemah, parsialnya kuat.** Pengukuran nada bisa meleset dua oktaf kalau langsung mengambil puncak terkuat. Aplikasi mengatasinya dengan melipat puncak ke register label, tapi ini tetap perlu disebut karena pernah membuat pengukuran pertama saya salah baca.
@@ -959,7 +945,7 @@ Bagian ini ditulis supaya penjelasan kita tidak melebih-lebihkan. Kalau dosen be
 
 ---
 
-## 16. Versi satu menit, siap diucapkan
+## 16. Ringkasan alur kerja
 
 > Kamera menangkap tangan tiga puluh kali per detik. MediaPipe menemukan dua puluh satu titik di tiap tangan, maksimal dua tangan. Jumlah jari menentukan nada: tangan kiri mengatur Do sampai Fa, tangan kanan mengatur Sol sampai Do'. Ada penstabil seratus delapan puluh milidetik supaya nada tidak berkedip saat jari sedang menekuk.
 >
@@ -975,9 +961,9 @@ Bagian ini ditulis supaya penjelasan kita tidak melebih-lebihkan. Kalau dosen be
 
 ---
 
-## 17. Cara memeriksa sendiri bahwa semua ini benar
+## 17. Pengujian dan verifikasi
 
-Kalau ada angka di dokumen ini yang terasa meragukan, jangan percaya begitu saja. Semuanya bisa diuji ulang.
+Angka dan fungsi sistem dapat diperiksa kembali melalui pengujian berikut.
 
 | Uji | Cara menjalankan | Yang dibuktikan |
 |---|---|---|
