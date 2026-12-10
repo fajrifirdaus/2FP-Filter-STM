@@ -1,61 +1,40 @@
-# Riset Nada: Menentukan Tangga Nada dari Hasil Ukur
+# Riset Nada: Menyusun Tangga Nada Berdasarkan Hasil Pengukuran
 
-Dokumen ini mencatat bagaimana delapan nada ditentukan. Bagian ini paling banyak
-memuat kesalahan kami sendiri, dan itu dicatat apa adanya karena cara
-memperbaikinya justru yang paling berguna.
+Catatan ini mendokumentasikan proses penetapan delapan nada dalam proyek ini. Dibanding bagian lain, catatan ini paling banyak merekam kekeliruan yang kami buat selama pengujian. Semuanya ditulis secara terbuka, sebab langkah-langkah penyelesaiannya justru menjadi pelajaran paling berharga.
 
-## 1. Masalah pertama: nama berkas tidak bisa dipercaya
+## 1. Kendala pertama: nama berkas tidak mencerminkan nada asli
 
-Berkas dari kumpulan efek suara Pixabay punya nama seperti `c-5-87`, `a-3-85`,
-`d-4-95`. Kami semula mengira nama itu menyebut nadanya.
+Sampel audio yang diambil dari koleksi efek suara Pixabay memiliki nama seperti `c-5-87`, `a-3-85`, dan `d-4-95`. Awalnya, kami berasumsi label tersebut menunjukkan nada dari masing-masing suara.
 
-Setelah diukur, ternyata tidak. Berkas `c-5-87` terukur sekitar 352 Hz, yang
-bukan nada C. Kalau nama berkas dipercaya, tangga nadanya sumbang.
+Tetapi, hasil pengukuran membuktikan sebaliknya. Berkas `c-5-87` ternyata memiliki frekuensi di kisaran 352 Hz, yang jelas bukan nada C. Jika kami tetap berpatokan pada nama berkas, susunan tangga nada yang dihasilkan akan terdengar fals.
 
-**Pelajaran:** nada harus ditentukan dari hasil ukur, bukan dari nama berkas.
+**Kesimpulan:** penetapan nada wajib mengacu pada data pengukuran, bukan nama berkas.
 
-## 2. Masalah kedua: membaca nada yang salah
+## 2. Kendala kedua: salah membaca nada dasar
 
-Pengukuran pertama kami memberi hasil yang aneh. Berkas yang seharusnya Do
-terukur satu oktaf lebih tinggi, bahkan dua oktaf.
+Pengujian awal memunculkan angka yang janggal. Sampel yang mestinya bernada Do justru terbaca melompat satu hingga dua oktaf lebih tinggi.
 
-Penyebabnya bukan alat ukurnya rusak, tapi kami membaca **gelombang tambahan**,
-bukan nada dasarnya.
+Kesalahan ini bukan berasal dari alat ukur yang rusak, melainkan karena sistem kami mendeteksi **gelombang tambahan**, bukan nada dasarnya.
 
-Pada tabung bambu, nada dasar justru lemah. Yang paling kuat sering gelombang
-kedua, ketiga, atau keempat. Contohnya berkas Do: nada dasarnya 262 Hz, tetapi
-puncak terkuatnya ada di 1.046 Hz, yaitu empat kali nada dasarnya. Alat ukur
-kami melaporkan puncak terkuat, jadi yang dilaporkan 1.046 Hz, bukan 262 Hz.
+Pada tabung bambu, nada dasar memang cenderung lemah, sementara gelombang kedua, ketiga, atau keempat justru sering muncul lebih dominan. Contohnya pada sampel Do: frekuensi dasarnya berada di 262 Hz, tetapi puncak terkuatnya muncul di 1.046 Hz—empat kali lipat dari nada dasar. Karena alat ukur otomatis mengambil puncak tertinggi, angka 1.046 Hz itulah yang tercatat, bukan 262 Hz.
 
-**Cara memperbaikinya:** hasil ukur tidak langsung dipakai. Hasil ukur dilipat
-ke bawah dengan membaginya dengan bilangan bulat 2, 3, atau 4, lalu dipilih
-yang paling dekat dengan nada yang dituju. Dengan begitu, gelombang tambahan
-tidak lagi disalahartikan sebagai nada dasar.
+**Solusi:** angka hasil ukur tidak langsung digunakan mentah-mentah. Nilainya diturunkan terlebih dahulu dengan dibagi bilangan bulat 2, 3, atau 4, lalu dipilih hasil yang paling mendekati frekuensi target. Pendekatan ini mencegah gelombang tambahan terbaca sebagai nada dasar.
 
-## 3. Masalah ketiga: satu berkas berisi banyak pukulan
+## 3. Kendala ketiga: terdapat banyak pukulan dalam satu berkas
 
-Berkas Pixabay ternyata berisi dua sampai tujuh pukulan berurutan, bukan satu
-pukulan. Kalau diputar utuh untuk satu ketukan, yang terdengar jadi banyak
-pukulan sekaligus.
+Rekaman dari Pixabay ternyata tidak hanya memuat satu kali ketukan, melainkan dua sampai tujuh pukulan yang beruntun. Apabila diputar secara utuh untuk mewakili satu ketukan, suara yang terdengar justru bertumpuk menjadi beberapa pukulan sekaligus.
 
-**Cara memperbaikinya:** setiap berkas diperiksa untuk menemukan titik pukulan
-pertama, lalu hanya bagian itu yang diambil beserta ekor peluruhannya.
+**Solusi:** tiap berkas diperiksa untuk menandai titik pukulan pertama, lalu dipotong agar hanya mengambil bagian pukulan tersebut beserta sisa peluruhan bunyinya.
 
-## 4. Masalah keempat: menggeser nada merusak bunyi
+## 4. Kendala keempat: menggeser nada mengubah kualitas bunyi
 
-Beberapa berkas nadanya tidak tepat. Kalau digeser dengan mengubah kecepatan
-putar, bunyinya berubah seperti pita kaset yang dipercepat. Kalau dibiarkan,
-tangga nadanya sumbang.
+Sejumlah berkas memiliki frekuensi yang melenceng. Menyesuaikannya dengan mengubah kecepatan putar justru merusak karakter suara hingga terdengar seperti pita kaset yang dipercepat. Sebaliknya, jika dibiarkan tanpa penyesuaian, tangga nadanya menjadi sumbang.
 
-**Keputusan:** pergeseran dibatasi sekecil mungkin, dan dipilih sumber bunyi
-yang nadanya sudah hampir tepat. Karena itu kami beralih ke Koomet, yang
-nadanya sudah tersusun satu oktaf penuh.
+**Keputusan:** meminimalkan pergeseran nada dan mencari sumber bunyi yang frekuensinya sejak awal sudah hampir tepat. Karena itu, kami beralih menggunakan sampel dari Koomet yang sudah menyediakan satu oktaf penuh secara rapi.
 
-## 5. Hasil akhir untuk delapan nada
+## 5. Hasil akhir delapan nada
 
-Delapan berkas disiapkan dari sumber Koomet. Selisih terburuk setelah
-penyesuaian adalah 1 sen. Sebagai gambaran, 1 sen itu seperseratus nada, dan
-telinga manusia umumnya baru mendengar selisih di atas 10 sen.
+Delapan berkas audio akhirnya disiapkan dari sumber Koomet. Setelah penyesuaian, selisih paling jauh yang tersisa hanya 1 sen. Sebagai gambaran, 1 sen bernilai seperseratus nada, sedangkan telinga manusia umumnya baru bisa membedakan selisih di atas 10 sen.
 
 | Nada | Frekuensi acuan (Hz) |
 |---|---|
@@ -68,16 +47,10 @@ telinga manusia umumnya baru mendengar selisih di atas 10 sen.
 | Si | 493,88 |
 | Do' | 523,25 |
 
-Tangga nada yang dipakai adalah **C mayor**, karena sumber bunyinya tersusun
-dari c4 sampai c5.
+Karena sumber bunyinya tersusun dalam rentang c4 hingga c5, tangga nada yang digunakan adalah **C mayor**.
 
-## 6. Catatan kejujuran
+## 6. Catatan transparansi
 
-Pengukuran nada ini sempat memberi kesimpulan yang salah, dan kesalahan itu
-sempat dilaporkan. Yang membuatnya ketahuan adalah pengujian ulang dengan cara
-berbeda: memeriksa puncak spektrum, lalu membandingkannya dengan hasil
-autokorelasi.
+Pengukuran nada pada tahap awal sempat menghasilkan kesimpulan yang keliru dan terlanjur dilaporkan. Kesalahan tersebut baru terungkap setelah kami melakukan pengujian ulang menggunakan metode berbeda, yaitu memeriksa puncak spektrum lalu membandingkannya dengan hasil autokorelasi.
 
-Karena itu setiap nada sekarang diuji ulang lewat halaman uji yang memutar
-berkasnya dan membandingkan puncak spektrum dengan frekuensi acuan. Hasilnya
-dicatat di `PIPELINE.md` bagian 13.
+Sebagai tindak lanjut, kini setiap nada diverifikasi kembali lewat halaman uji khusus yang memutar berkas audionya sekaligus mencocokkan puncak spektrum terhadap frekuensi acuan. Dokumentasi pengujiannya tercatat pada `PIPELINE.md` bagian 13.
