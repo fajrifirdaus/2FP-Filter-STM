@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1797482185.86032 "main.aux" "main.bbl" "main" 1797484114.61694 0
-  "./Referensi.bib" 1797079657 1113 05055b7db4165cd98503527f78487b8c ""
+["bibtex main"] 1797486372.01339 "main.aux" "main.bbl" "main" 1797486374.44197 0
+  "./Referensi.bib" 1797485990 1199 8b90b95874e536d068120b293873053e ""
   "C:/Users/fajri/AppData/Local/Programs/MiKTeX/bibtex/bst/ieeetran/IEEEtran.bst" 1440622569 57748 7c8250ecf02814ce6ddc0cdbb63df1dd ""
-  "main.aux" 1797484113 4832 2bda4a55ea93798174856b6a85a52e38 "pdflatex"
+  "main.aux" 1797486373 4956 06beed4f62566b48fd84d3111ac3d9d3 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1797484112.40446 "c:/ITERA/Semester 7/Sistem Teknologi Multimedia/2FP-Filter-STM/docs/laporan/main.tex" "main.pdf" "main" 1797484114.61763 0
+["pdflatex"] 1797486372.32003 "c:/ITERA/Semester 7/Sistem Teknologi Multimedia/2FP-Filter-STM/docs/laporan/main.tex" "main.pdf" "main" 1797486374.44268 0
   "C:/Users/fajri/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1797300284 165837 88d2d4b8008b24b51f632c3c057786db ""
   "C:/Users/fajri/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1000.pk" 1797171533 25420 5e69ad5bd639e3453bde8114c1daa297 ""
   "C:/Users/fajri/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1095.pk" 1797171542 28976 b35de85bb5f76d52f83c6c5172770f5f ""
@@ -185,11 +185,11 @@
   "C:/Users/fajri/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
   "Figure/hasil-demo.png" 1797079656 196005 e9b3ac03a32fc02621261c85b0773225 ""
   "Figure/ifitera-header.png" 1797079657 105262 7fe1bcaf31c1fe943ce3e952b4c15ef1 ""
-  "c:/ITERA/Semester 7/Sistem Teknologi Multimedia/2FP-Filter-STM/docs/laporan/main.tex" 1797484110 21244 f596726d7a19a59e4048b4d3a41a317e ""
-  "main.aux" 1797484113 4832 2bda4a55ea93798174856b6a85a52e38 "pdflatex"
-  "main.bbl" 1797482186 1660 68196302f515fde6118ed1b252955e4e "bibtex main"
-  "main.out" 1797484113 1654 dc03f7a51bf48c266dc9d36599895ff4 "pdflatex"
-  "main.tex" 1797484110 21244 f596726d7a19a59e4048b4d3a41a317e ""
+  "c:/ITERA/Semester 7/Sistem Teknologi Multimedia/2FP-Filter-STM/docs/laporan/main.tex" 1797486036 22677 d5edc19cf3bbf165f6f3d4e28b4712ef ""
+  "main.aux" 1797486373 4956 06beed4f62566b48fd84d3111ac3d9d3 "pdflatex"
+  "main.bbl" 1797486372 1752 4ac1eae83565c4ea264f03c984c55a2d "bibtex main"
+  "main.out" 1797486373 1654 dc03f7a51bf48c266dc9d36599895ff4 "pdflatex"
+  "main.tex" 1797486036 22677 d5edc19cf3bbf165f6f3d4e28b4712ef ""
   (generated)
   "main.aux"
   "main.log"
