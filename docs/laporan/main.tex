@@ -164,7 +164,7 @@ Karena seluruh aplikasi bersifat statis tanpa server \textit{backend}, filter di
 \end{itemize}
 
 \section{Evaluasi}
-Pengujian dilakukan pada laptop dengan GPU terpadu Intel Iris Xe, browser Chrome, dan kamera 1280$\times$720 pada 30~FPS. Pengukuran waktu pemrosesan diambil dari 453 \textit{frame} menggunakan \texttt{profiler.js}, sedangkan angka FPS dibaca dari tampilan HUD. Hasil berikut bergantung pada spesifikasi perangkat uji.
+Pengujian dilakukan pada laptop dengan prosesor Intel Core i7-14700HX, RAM 16~GB, GPU terpadu Intel UHD Graphics, sistem operasi Windows 11, browser Chrome, dan kamera 1280$\times$720 pada 30~FPS. Pengukuran waktu pemrosesan diambil dari 453 \textit{frame} menggunakan \texttt{profiler.js}, sedangkan angka FPS dibaca dari tampilan HUD. Hasil berikut bergantung pada spesifikasi perangkat uji.
 
 \subsection{FPS dan Latensi Pemrosesan}
 Jika deteksi tangan dijalankan pada setiap \textit{frame}, performa aplikasi tertahan di kisaran 21,1~FPS karena satu kali deteksi memakan waktu rata-rata 54--70~ms (sekitar 85\% dari total beban komputasi). Setelah diberi jeda deteksi 83~ms, \textit{frame} di antara dua deteksi cukup menggambar ulang tampilan dengan memakai posisi tangan terakhir. Hasilnya, FPS naik menjadi 41,6 dan rata-rata waktu proses turun dari 47,5~ms menjadi 12,3~ms per \textit{frame} (Tabel~\ref{tab:fps}). Pada sesi uji ketahanan, HUD juga mencatat FPS stabil di kisaran 44--53.

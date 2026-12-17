@@ -129,7 +129,7 @@ Yang benar: posisi tangan memang tidak berubah dalam 83 milidetik itu, jadi mema
 
 Ini perubahan yang paling besar pengaruhnya terhadap kelancaran, dan asalnya dari pengukuran, bukan dugaan.
 
-Awalnya deteksi dijalankan pada setiap frame kamera baru, jadi sekitar 21 kali per detik. Hasil pengukuran waktu per tahap menunjukkan satu kali deteksi memakan **46 sampai 70 milidetik** di kartu grafis terpadu. Artinya seluruh aplikasi terkunci pada kecepatan itu.
+Awalnya deteksi dijalankan pada setiap frame kamera baru, jadi sekitar 21 kali per detik. Hasil pengukuran waktu per tahap menunjukkan satu kali deteksi memakan **46 sampai 70 milidetik** di laptop uji (kartu grafis terpadu Intel UHD Graphics). Artinya seluruh aplikasi terkunci pada kecepatan itu.
 
 Setelah dibatasi 83 milidetik (sekitar 12 kali per detik), frame di antara dua deteksi hanya perlu menggambar, yaitu sekitar 1 milidetik. Hasilnya:
 
@@ -946,7 +946,7 @@ Setelah disesuaikan, selisih akhir semua nada **paling besar 1,0 sen**. Itu jauh
 8. **Mikrofon tidak dikirim ke speaker.** Pengguna tidak mendengar suaranya sendiri kecuali memakai headphone. Ini disengaja supaya tidak lengkingan.
 8b. **Posisi tangan diperbarui 12 kali per detik, bukan 21.** Itu akibat langsung dari pembatasan deteksi yang menaikkan FPS dari 21 ke 41. Saat tangan bergerak sangat cepat, angklung bisa terasa sedikit tertinggal. Ini kompromi yang dipilih sadar, bukan kelalaian.
 8c. **Memperkecil gambar untuk deteksi tidak banyak menolong.** Diukur: piksel berkurang 94% tetapi waktu deteksi hanya turun 20%, karena 80% biayanya tetap. Jadi jangan menjanjikan FPS tinggi hanya dengan menurunkan resolusi.
-8d. **FPS 41 sampai 45 hanya terukur di laptop uji** dengan kartu grafis terpadu Intel Iris Xe. Laptop lain bisa lebih cepat atau lebih lambat. Angka di laporan harus hasil ukur di perangkat yang dipakai demo.
+8d. **FPS 41 sampai 45 hanya terukur di laptop uji** dengan Intel Core i7-14700HX, RAM 16 GB, dan kartu grafis terpadu Intel UHD Graphics. Laptop lain bisa lebih cepat atau lebih lambat. Angka di laporan harus hasil ukur di perangkat yang dipakai demo.
 8e. **Format MP4 tidak tersedia di Firefox.** Pilihannya otomatis nonaktif, dan aplikasi memakai WebM.
 9. **Angka FPS di laporan harus dari laptop asli**, bukan dari lingkungan uji tanpa kamera.
 10. **Lisensi CC BY 3.0 mewajibkan atribusi.** Nama pencipta, judul sampel, dan alamat sumber wajib dicantumkan. Folder berkas mentah (`assets/audio/_mentah/`) sengaja dikecualikan dari repositori lewat `.gitignore`, tetapi dapat ditempatkan kembali di lokasi tersebut bila ingin memproses ulang dengan `test/siapkan_nada_koomet.py`, dan statusnya tetap milik penciptanya.

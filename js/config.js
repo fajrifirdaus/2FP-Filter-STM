@@ -159,7 +159,7 @@ export const CONFIG = {
      * Jarak minimum antar deteksi, dalam milidetik.
      *
      * Kenapa dibatasi: hasil ukur (test/bench_deteksi3.html) menunjukkan satu
-     * kali deteksi memakan 64 sampai 82 ms di kartu grafis terpadu Intel Iris Xe.
+     * kali deteksi memakan 64 sampai 82 ms di laptop uji (kartu grafis terpadu Intel UHD Graphics).
      * Kalau deteksi dijalankan pada setiap frame, seluruh aplikasi terkunci pada
      * kecepatan itu, sehingga FPS mentok di 12 sampai 15.
      *
