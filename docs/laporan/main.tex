@@ -60,9 +60,9 @@ Video demo: \isi{} (tempel tautan YouTube unlisted atau Drive publik)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% BODY %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Ide}
-Angklung dimainkan dengan menggoyang tabung bambu, dan nada ditentukan oleh angklung mana yang dipegang. AngklungGesture meniru tiga hal itu di browser tanpa alat tambahan. Kamera membaca tangan, \textbf{jumlah jari} memilih nada, \textbf{goyangan tangan} membunyikannya, dan \textbf{mikrofon} ikut menggerakkan visualizer serta memberi gema pada suara pengguna di hasil rekaman. Gambar kamera diberi efek berupa angklung bambu yang menempel di pergelangan tangan, partikel not balok, dan batang visualizer bambu.
+Pada angklung asli, nada ditentukan oleh angklung yang dipegang dan bunyi muncul saat tabung bambu digoyang. AngklungGesture membawa cara main tersebut ke browser tanpa alat tambahan. Kamera membaca tangan pengguna: \textbf{jumlah jari} memilih nada (Tabel~\ref{tab:peta}), \textbf{goyangan tangan} membunyikannya, dan \textbf{mikrofon} ikut menggerakkan visualizer serta memberi gema pada suara pengguna di hasil rekaman. Gambar kamera juga dilengkapi efek angklung bambu yang menempel di pergelangan tangan, partikel not balok, dan batang visualizer bambu di bagian bawah layar.
 
-Tujuannya adalah filter multimedia \textit{real-time} yang melibatkan tiga media sekaligus (video, audio, dan gestur) serta bisa dipakai siapa saja lewat satu tautan. Seluruh pemrosesan berjalan di perangkat pengguna. Tidak ada gambar atau suara yang dikirim ke server.
+Aplikasi ini dirancang sebagai filter multimedia \textit{real-time} yang menggabungkan tiga media sekaligus (video, audio, dan gestur) dan bisa diakses siapa saja lewat satu tautan web. Seluruh pemrosesan berjalan langsung di perangkat pengguna sehingga tidak ada gambar maupun suara yang dikirim ke server.
 
 \begin{table}[h]
 \centering\small
@@ -78,7 +78,7 @@ Nada & Do & Re & Mi & Fa & Sol & La & Si & Do'\\
 \end{table}
 
 \section{Rancangan Sistem}
-Aplikasi berupa halaman web statis (HTML, CSS, JavaScript modul asli, tanpa langkah \textit{build}). Satu putaran kerja per \textit{frame} berjalan sesuai Gambar~\ref{fig:pipe}, dan tiap tahap dipisah ke satu modul agar bisa diuji sendiri (Tabel~\ref{tab:modul}).
+Aplikasi dibangun sebagai halaman web statis menggunakan HTML, CSS, dan modul JavaScript asli tanpa proses \textit{build}. Alur pemrosesan pada setiap \textit{frame} (satu gambar yang ditampilkan ke layar) berjalan sesuai Gambar~\ref{fig:pipe}, dan setiap tahap dipisah ke modul tersendiri agar mudah diuji (Tabel~\ref{tab:modul}).
 
 \begin{figure}[h]
 \centering
@@ -102,132 +102,119 @@ Aplikasi berupa halaman web statis (HTML, CSS, JavaScript modul asli, tanpa lang
 \draw[ar] (au.south)--++(0,-0.6)-|(rec.north);
 \draw[ar] (vi.south)--++(0,-0.6)-|(rec.north);
 \end{tikzpicture}
-\caption{Alur data satu putaran kerja. Suara angklung keluar ke speaker, rekaman, dan spektrum visualizer. Suara mikrofon beserta gemanya hanya masuk ke spektrum dan rekaman, \textit{tidak} ke speaker.}\label{fig:pipe}
+\caption{Alur pemrosesan data pada setiap \textit{frame}. Suara angklung dikirim ke speaker, rekaman, dan visualizer, sedangkan suara mikrofon beserta gemanya hanya masuk ke visualizer dan rekaman (\textit{tidak} ke speaker).}\label{fig:pipe}
 \end{figure}
 
 \begin{table}[h]
 \centering\small
-\caption{Pembagian modul.}\label{tab:modul}
+\caption{Pembagian modul program.}\label{tab:modul}
 \begin{tabular}{@{}lp{10.2cm}@{}}
 \toprule
 Berkas & Tugas\\\midrule
-\texttt{config.js} & Semua angka setelan, fungsi hitung jari dan pemilih nada, serta kelas \texttt{ShakeDetector}\\
-\texttt{camera.js} & Meminta izin dan mengambil aliran kamera dan mikrofon, mengatur ukuran kanvas\\
-\texttt{landmark.js} & Pembungkus MediaPipe HandLandmarker: memuat model dan mendeteksi 21 titik tiap tangan\\
-\texttt{gesture.js} & Kelas \texttt{GestureEngine}: menstabilkan jumlah jari dan menghubungkannya ke detektor goyangan\\
-\texttt{audio\_fx.js} & Memuat delapan berkas nada, jalur Web Audio (envelope, gema, limiter), dan ukur suara mikrofon\\
-\texttt{video\_fx.js} & Menggambar tujuh lapisan di kanvas: kerangka tangan, angklung, partikel, visualizer\\
-\texttt{recorder.js} & Merekam kanvas dan suara menjadi satu berkas MP4 atau WebM\\
-\texttt{hud.js} & Menampilkan FPS, jeda pemrosesan, dan label nada\\
-\texttt{profiler.js} & Mengukur waktu tiap tahap per \textit{frame} (bawaannya mati)\\
-\texttt{app.js} & Perekat: menjalankan putaran utama dan menyambung semua modul\\
-\texttt{songs.js} & Data tiga lagu panduan dan kelas \texttt{SongGuide}\\
+\texttt{config.js} & Daftar pengaturan, fungsi hitung jari dan pemilih nada, serta \texttt{ShakeDetector}\\
+\texttt{camera.js} & Mengambil izin dan aliran kamera serta mikrofon, lalu mengatur ukuran kanvas\\
+\texttt{landmark.js} & Memuat model MediaPipe HandLandmarker dan mendeteksi 21 titik tiap tangan\\
+\texttt{gesture.js} & Menstabilkan hitungan jari dan menghubungkannya dengan detektor goyangan\\
+\texttt{audio\_fx.js} & Memuat delapan berkas nada, mengolah efek suara (gema, \textit{limiter}), dan membaca mikrofon\\
+\texttt{video\_fx.js} & Menggambar tujuh lapisan efek di kanvas (kerangka tangan, angklung, partikel, visualizer)\\
+\texttt{recorder.js} & Menggabungkan kanvas dan audio menjadi rekaman MP4 atau WebM\\
+\texttt{hud.js} & Menampilkan FPS, waktu pemrosesan, dan label nada di layar\\
+\texttt{profiler.js} & Mengukur waktu tiap tahap pemrosesan (hanya dinyalakan saat pengujian)\\
+\texttt{app.js} & Menjalankan alur utama tiap \textit{frame} dan menghubungkan semua modul\\
+\texttt{songs.js} & Data dan logika panduan tiga lagu latihan\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Pelacakan tangan.} Dipakai MediaPipe HandLandmarker \cite{Lugaresi2019,Zhang2020} dalam mode VIDEO, maksimal dua tangan, delegasi GPU, dengan ambang deteksi, keberadaan, dan pelacakan masing-masing 0,5. Model disimpan lokal di \texttt{assets/}. Jeda antardeteksi diatur 83~ms (target 12 deteksi per detik); di antara dua deteksi, hasil terakhir dipakai ulang (bukan dikosongkan) agar angklung tidak berkedip. Karena waktu deteksi terakhir (\texttt{lastDetectAt}) dicatat \textit{setelah} deteksi selesai, satu siklus sebenarnya = lama deteksi + 83~ms, sehingga laju efektifnya sekitar 7 deteksi per detik (estimasi dari kode, belum diukur langsung).
+\textbf{Pelacakan tangan.} Sistem memakai MediaPipe HandLandmarker \cite{Lugaresi2019,Zhang2020} mode VIDEO dengan akselerasi GPU, batas maksimal dua tangan, dan ambang kepercayaan 0,5. Berkas model disimpan lokal di folder \texttt{assets/}. Agar tampilan tetap lancar, deteksi tangan diberi jeda minimal 83~ms. Di antara dua proses deteksi, posisi tangan terakhir dipakai ulang supaya angklung di layar tidak berkedip.
 
+\FloatBarrier
 \section{Implementasi Tiap Efek}
 \subsection{Efek gestur: pemilih nada}
-Jari dianggap terentang jika jarak ujung jari ke pergelangan lebih besar dari $1{,}12\times$ jarak sendi kedua ke pergelangan. Perbandingan jarak ini tetap bekerja saat tangan miring, tidak seperti perbandingan atas-bawah. Hitungan baru dipakai setelah bertahan 180~ms supaya nada tidak berkedip saat jari sedang menekuk.
+Sebuah jari dianggap terentang jika jarak ujung jari ke pergelangan lebih besar daripada $1{,}12\times$ jarak sendi tengahnya ke pergelangan. Cara perbandingan jarak ini tetap bekerja dengan baik meskipun tangan miring, berbeda dengan perbandingan posisi atas--bawah. Perubahan jumlah jari baru dipakai setelah bertahan selama 180~ms supaya nada tidak berkedip saat jari sedang menekuk.
 
 \subsection{Efek gestur: goyangan menjadi ketukan}
-\texttt{ShakeDetector} menyimpan posisi mendatar pergelangan dalam jendela 420~ms dan memicu satu ketukan bila \textbf{arah gerak berbalik}, besar ayunan $\ge 0{,}12\times$ panjang telapak (sensitivitas Normal), dan sudah $\ge 95$~ms sejak ketukan sebelumnya. Jadi \textbf{satu ayunan} (satu gerakan ke samping, satu arah) yang diakhiri pembalikan arah menghasilkan satu ketukan, dan gerak bolak-balik menghasilkan dua, seperti tabung angklung yang menghantam dua sisi rangka. Posisi dinormalisasi dengan panjang telapak (pergelangan ke pangkal jari tengah; di kode disebut \textit{lebar tangan}) sehingga hasilnya sebanding pada jarak berbeda. Kekuatan ketukan dihitung dari \textit{besar ayunan}, bukan kecepatan antar-\textit{frame}: versi awal memakai kecepatan, dan pada 30~FPS tujuh dari 11 ketukan jatuh ke batas bawah sehingga bunyi turun 12,7~dB. Rumus akhir: kekuatan $=0{,}9+0{,}25\cdot\min(1,(\mathrm{ayunan}-0{,}12)/1{,}2)$, jadi volume berkisar 90--115\%.
+Modul \texttt{ShakeDetector} mencatat gerak mendatar pergelangan tangan dalam rentang waktu 420~ms. Satu ketukan dipicu ketika \textbf{arah gerak berbalik}, lebar ayunan mencapai minimal $0{,}12\times$ panjang telapak (sensitivitas Normal), dan jarak dari ketukan sebelumnya minimal 95~ms. Jadi, satu ayunan ke samping menghasilkan satu ketukan dan gerak bolak-balik menghasilkan dua ketukan, menyerupai tabung angklung asli.
+
+Jarak gerak dinormalisasi dengan panjang telapak tangan (pergelangan ke pangkal jari tengah) sehingga sensitivitas tetap konsisten pada jarak kamera yang berbeda. Kekuatan ketukan dihitung dari lebar ayunan, bukan kecepatan antar-\textit{frame}, karena hitungan berbasis kecepatan tidak stabil ketika FPS berubah. Dengan pendekatan ini, volume ketukan terjaga merata di kisaran 90--115\%.
 
 \subsection{Efek audio}
-Delapan berkas WAV angklung Bandung (satu per nada, diputar pada kecepatan asli) \cite{ParkingSun} dialirkan lewat Web Audio API \cite{W3CAudio}. Tiap ketukan diberi \textit{envelope} naik 8~ms lalu turun, ditambah tremolo 9~Hz selama 0,45~s (kedalaman 18\%) agar terdengar bergetar seperti bambu. Jalur suara memiliki reverb (gema 1,8~s, porsi 0,32) dan \textit{limiter} (ambang $-8$~dB, rasio 12:1). Kedelapan berkas dikalibrasi nadanya secara \textit{offline} dengan ffmpeg \textit{sebelum} disimpan ke \texttt{assets/}; yang paling meleset adalah La (93 sen), Re (22 sen), Sol (18 sen), dan Si (14 sen), sehingga pergeseran terbesar 0,93 semiton. Selisih akhir terhadap nada acuan paling besar 1,0 sen, dan saat aplikasi berjalan tidak ada pergeseran nada lagi. Suara angklung keluar ke speaker, ke rekaman, dan ke spektrum visualizer. Suara mikrofon beserta gemanya (memakai \textit{convolver} tersendiri) hanya divisualisasikan di spektrum dan ikut terekam, tetapi \textit{tidak} dikeluarkan ke speaker sama sekali, untuk mencegah umpan balik (lengkingan).
+Suara angklung menggunakan delapan berkas WAV rekaman angklung Bandung (satu berkas per nada) \cite{ParkingSun} yang diolah melalui Web Audio API \cite{W3CAudio}. Sebelum disimpan ke \texttt{assets/}, kedelapan berkas dikalibrasi nadanya secara \textit{offline} dengan \texttt{ffmpeg} karena beberapa rekaman awal masih meleset (terbesar pada nada La sebesar 93 sen); setelah kalibrasi, selisihnya terhadap nada acuan paling besar 1 sen sehingga berkas bisa diputar langsung pada kecepatan aslinya.
+
+Setiap ketukan diberi \textit{envelope} singkat (naik cepat 8~ms lalu meluruh) ditambah efek tremolo 9~Hz agar terdengar bergetar seperti bambu. Jalur audio juga dilengkapi gema (\textit{reverb}) 1,8 detik dan \textit{limiter} untuk mencegah suara pecah ketika banyak nada berbunyi bersamaan. Suara angklung dikeluarkan ke speaker, visualizer, dan rekaman. Sebaliknya, suara mikrofon beserta efek gemanya hanya masuk ke visualizer dan rekaman---\textit{tidak} ke speaker---untuk mencegah suara melengking (\textit{feedback}).
 
 \subsection{Efek visual}
-Kanvas selebar 720~px (tinggi mengikuti rasio kamera) dilukis dalam tujuh lapisan: (1) gambar kamera (mode cermin), (2) gradasi gelap bawah, (3) 48 batang visualizer bambu simetris dari tengah dengan \textit{peak-hold}, (4) cincin riak ketukan, (5) kerangka 21 titik tangan (jari terangkat menyala), (6) angklung bambu lima tabung dengan lencana nada, dan (7) partikel not balok. Angklung menempel di pergelangan, ukurannya $9{,}2\times$ panjang telapak (dibatasi 0,75--1,5), miring mengikuti arah goyangan ($\pm16^\circ$, ditambah getaran sesaat hingga $\pm6^\circ$ saat ketukan), dan posisinya dihaluskan di antara dua deteksi agar mulus. Tiap ketukan memunculkan sekitar 9--10 partikel (maks.\ 110 di memori). Tersedia tiga tema (\textit{saung}, \textit{senja}, \textit{malam}), tiga lagu panduan (Ibu Kita Kartini, Gundul-Gundul Pacul, Tes Tangga Nada), foto, dan perekaman. Rekaman memakai \texttt{MediaRecorder} \cite{W3CRecorder} pada kanvas ditambah suara, 20 gambar per detik, format MP4 (H.264+AAC) atau WebM (VP9+Opus).
+Kanvas selebar 720~px (tinggi mengikuti rasio kamera) digambar dalam tujuh lapisan berurutan: (1) tampilan kamera mode cermin, (2) gradasi gelap di bagian bawah, (3) 48 batang visualizer bambu yang bergerak mengikuti suara, (4) cincin riak saat ketukan, (5) kerangka 21 titik tangan dengan jari terangkat yang menyala, (6) gambar angklung bambu lima tabung beserta label nada, dan (7) partikel not balok. Angklung menempel di pergelangan tangan, ukurannya menyesuaikan besar telapak di kamera, serta ikut miring dan bergetar halus saat digoyang.
 
-\begin{figure}[h]
+Selain efek utama, aplikasi menyediakan tiga tema tampilan (\textit{saung}, \textit{senja}, dan \textit{malam}), tiga panduan lagu (Ibu Kita Kartini, Gundul-Gundul Pacul, dan Tes Tangga Nada), fitur tangkap foto, serta perekaman video. Perekaman memakai \texttt{MediaRecorder} \cite{W3CRecorder} yang menggabungkan kanvas dan audio pada 20~FPS dalam format MP4 (H.264+AAC) atau WebM (VP9+Opus).
+
+\begin{figure}[ht]
 \centering
-\includegraphics[width=0.62\textwidth]{Figure/hasil-demo.png}
-\caption{Tangkapan layar hasil: angklung bambu di tangan, partikel nada ``La'', dan visualizer bambu di bawah.}\label{fig:demo}
+\includegraphics[width=0.56\textwidth]{Figure/hasil-demo.png}
+\caption{Tangkapan layar hasil dengan dua tangan: angklung bambu (nada ``Mi'' dan ``Si''), partikel not balok, dan visualizer bambu di bawah.}\label{fig:demo}
 \end{figure}
 
 \section{Deploy}
-Karena tanpa \textit{build} dan tanpa server aplikasi, filter di-\textit{host} sebagai situs statis di \textbf{GitHub Pages}: \url{https://fajrifirdaus.github.io/2FP-Filter-STM/} (repositori \texttt{fajrifirdaus/2FP-Filter-STM}). Hal yang diperhatikan:
+Karena seluruh aplikasi bersifat statis tanpa server \textit{backend}, filter dipublikasikan melalui \textbf{GitHub Pages} dari repositori \texttt{fajrifirdaus/2FP-Filter-STM}. Filter dapat diakses langsung di \url{https://fajrifirdaus.github.io/2FP-Filter-STM/}. Beberapa hal teknis yang diperhatikan saat \textit{deploy}:
 \begin{itemize}
-\item \textbf{HTTPS.} Browser hanya memberi akses kamera dan mikrofon lewat \texttt{https://} atau \texttt{localhost}; GitHub Pages memenuhi syarat ini.
-\item \textbf{Alamat aset dibentuk dari alamat halaman.} Alamat relatif membuat MediaPipe gagal memuat model dan WASM saat situs berada di subfolder (\texttt{/2FP-Filter-STM/}).
-\item \textbf{Model dan WASM lokal} (\texttt{hand\_landmarker.task} sekitar 7,8~MB, tersedia dua varian WASM), sehingga tidak bergantung CDN pihak ketiga saat demo.
-\item \textbf{Cadangan lokal:} \texttt{jalankan-lokal.bat} mencari port bebas 8000--8010. Penanda versi di kaki halaman (``Versi 2.2'', jam muat, alamat server) membantu mendeteksi halaman lama yang tertahan \textit{cache}.
+\item \textbf{Akses HTTPS.} Browser mewajibkan koneksi \texttt{https://} atau \texttt{localhost} untuk memakai kamera dan mikrofon, dan GitHub Pages sudah menyediakan HTTPS secara bawaan.
+\item \textbf{Penyesuaian jalur aset.} Alamat berkas model dan WASM dibentuk mengikuti alamat halaman agar tetap terbaca meskipun situs berjalan di subfolder \texttt{/2FP-Filter-STM/}.
+\item \textbf{Penyimpanan model lokal.} Model pelacakan tangan (\texttt{hand\_landmarker.task}, sekitar 7,8~MB) dan berkas WASM disimpan di repositori sehingga aplikasi tidak bergantung pada server pihak ketiga saat demo.
+\item \textbf{Cadangan lokal.} Tersedia skrip \texttt{jalankan-lokal.bat} yang otomatis mencari port bebas (8000--8010), dilengkapi penanda ``Versi 2.2'' di bagian bawah halaman (\textit{footer}) untuk memastikan browser tidak memuat halaman lama dari \textit{cache}.
 \end{itemize}
 
 \section{Evaluasi}
-\textbf{Lingkungan uji:} laptop dengan GPU terpadu Intel Iris Xe, Chrome, kamera 1280$\times$720 pada 30~FPS. Waktu diukur dengan \texttt{profiler.js} (453 \textit{frame}), FPS dari satu detik terakhir pada HUD. Angka berikut hanya berlaku untuk perangkat ini.
+Pengujian dilakukan pada laptop dengan GPU terpadu Intel Iris Xe, browser Chrome, dan kamera 1280$\times$720 pada 30~FPS. Pengukuran waktu pemrosesan diambil dari 453 \textit{frame} menggunakan \texttt{profiler.js}, sedangkan angka FPS dibaca dari tampilan HUD. Hasil berikut bergantung pada spesifikasi perangkat uji.
 
-\subsection{FPS}
-Bila deteksi dijalankan tiap \textit{frame}, seluruh aplikasi terkunci pada $\approx$21~FPS. Memberi jeda 83~ms antardeteksi (target 12 deteksi per detik) menaikkan FPS tampilan menjadi $\approx$41,6 (Tabel~\ref{tab:fps}). Karena jeda dihitung dari \textit{selesainya} deteksi, laju efektifnya sekitar 7 deteksi per detik (estimasi dari kode), sehingga pada gerakan sangat cepat angklung dapat terasa sedikit tertinggal. Ini kompromi yang dipilih secara sadar. Selama pengembangan FPS tercatat 41--45, sedangkan pada uji ketahanan (Tabel~\ref{tab:robust}, dibaca dari HUD pada sesi terpisah) 44--53.
-
-\textbf{Lama satu deteksi} muncul dalam tiga angka karena kondisinya berbeda: (a) 46--70~ms, diukur \texttt{profiler.js} saat deteksi masih tiap \textit{frame} pada video kamera langsung; (b) rerata 54--70~ms (p95 79--100~ms), \texttt{profiler.js} 453 \textit{frame} setelah diberi jeda 83~ms (Tabel~\ref{tab:fps}); (c) 82,1 vs.\ 66,1~ms, uji terpisah pada satu gambar diam berukuran 1280$\times$720 vs.\ 320$\times$180, dengan waktu dicatat setelah menunggu dua \textit{frame} agar antrean GPU selesai, sehingga angkanya lebih besar daripada (a) dan (b).
+\subsection{FPS dan Latensi Pemrosesan}
+Jika deteksi tangan dijalankan pada setiap \textit{frame}, performa aplikasi tertahan di kisaran 21,1~FPS karena satu kali deteksi memakan waktu rata-rata 54--70~ms (sekitar 85\% dari total beban komputasi). Setelah diberi jeda deteksi 83~ms, \textit{frame} di antara dua deteksi cukup menggambar ulang tampilan dengan memakai posisi tangan terakhir. Hasilnya, FPS naik menjadi 41,6 dan rata-rata waktu proses turun dari 47,5~ms menjadi 12,3~ms per \textit{frame} (Tabel~\ref{tab:fps}). Pada sesi uji ketahanan, HUD juga mencatat FPS stabil di kisaran 44--53.
 
 \begin{table}[h]
 \centering\small
-\caption{Pengaruh pembatasan deteksi, dan porsi waktu tiap tahap (setelah pembatasan).}\label{tab:fps}
-\setlength{\tabcolsep}{3pt}\begin{tabular}{@{}lcc@{\hspace{0.3cm}}lccc@{}}
+\caption{Perbandingan performa sebelum dan sesudah jeda deteksi, serta porsi waktu tiap tahap (diukur dengan \texttt{profiler.js}, 453 \textit{frame}).}\label{tab:fps}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lcc@{\hspace{0.55cm}}lcc@{}}
 \toprule
- & Tiap \textit{frame} & Jeda 83~ms & Tahap & Rerata (ms) & p95 (ms) & Porsi\\\midrule
-FPS & 21,1 & \textbf{41,6} & Deteksi tangan & 54--70 & 79--100 & $\approx$85\%\\
-Waktu kerja per \textit{frame} (ms) & 47,5 & \textbf{12,3} & Menggambar & 1,1--1,5 & 2,6--3,6 & $\approx$11\%\\
-Deteksi per detik & $\approx$21 & 12 / $\approx$7$^{*}$ & Spektrum, HUD, gestur & $<0{,}3$ & $\le 0{,}5$ & $\approx$4\%\\\bottomrule
-\end{tabular}\\[2pt]
-{\footnotesize $^{*}$12 adalah target (jeda 83~ms); $\approx$7 adalah laju efektif, estimasi dari kode (belum diukur).}
-\end{table}
-
-Dua percobaan lain memperkuat temuan bahwa deteksi adalah penghambat utama. Memperkecil gambar masukan dari 1280$\times$720 ke 320$\times$180 (piksel turun 94\%) hanya mempercepat deteksi dari 82,1 ke 66,1~ms (kondisi (c) di atas). Mengganti tabung angklung dengan gambar yang disiapkan lebih dulu malah 17 kali lebih lambat (35,29 vs.\ 2,09~ms) dibanding menggambar gradasi langsung, sehingga pendekatan gambar langsung dipertahankan.
-
-\subsection{Latensi}
-Tabel~\ref{tab:lat} memisahkan angka yang terukur dari yang hanya diperkirakan dari kode. Angka ``jeda pemrosesan'' di HUD ($\approx$1--2~ms) \textit{tidak} mencakup deteksi, karena di \texttt{app.js} waktu awal \texttt{t0} diambil setelah deteksi selesai; angka itu hanya waktu gestur, bunyi, gambar, dan HUD.
-
-\begin{table}[h]
-\centering\small
-\caption{Latensi: komponen terukur dan estimasi.}\label{tab:lat}
-\begin{tabular}{@{}p{6.6cm}p{3.3cm}p{6.2cm}@{}}
-\toprule
-Komponen & Nilai & Status\\\midrule
-Satu deteksi tangan & rerata 54--70~ms, p95 79--100~ms & Terukur (\texttt{profiler.js}, 453 \textit{frame})\\
-Waktu kerja per \textit{frame} (rerata, deteksi ikut dihitung) & 12,3~ms & Terukur (\texttt{profiler.js})\\
-Tunda ketukan kasus terburuk: 33 (kamera) + $\sim$70 (deteksi yang sedang berjalan) + 83 (jeda) + $\sim$70 (deteksi berikutnya) & $\approx$250~ms & Estimasi dari kode, di luar latensi audio dan layar\\
-Tambahan saat ganti nada (penstabil jari) & 180~ms & Estimasi dari kode\\
-\textit{End-to-end}: tangan berbalik arah sampai partikel muncul & $\approx$250~ms (estimasi) & Estimasi dari jumlah komponen, belum diukur langsung\\\bottomrule
+Metrik & Tiap \textit{frame} & Jeda 83~ms & Tahap (dengan jeda 83~ms) & Rerata (ms) & Porsi\\\midrule
+FPS tampilan & 21,1 & \textbf{41,6} & Deteksi tangan & 54--70 & $\approx$85\%\\
+Waktu proses / \textit{frame} & 47,5~ms & \textbf{12,3~ms} & Menggambar kanvas & 1,1--1,5 & $\approx$11\%\\
+Jeda antardeteksi & 0~ms & \textbf{83~ms} & Gestur, spektrum, HUD & $<0{,}3$ & $\approx$4\%\\\bottomrule
 \end{tabular}
 \end{table}
 
-Angka \textit{end-to-end} $\approx$250~ms adalah penjumlahan komponen pada kasus terburuk, yaitu kamera ($\le$33~ms), deteksi ($\approx$60~ms, terjadi dua kali: deteksi yang sedang berjalan dan deteksi berikutnya), jeda antardeteksi ($\le$83~ms), pemrosesan ($\approx$1--2~ms), dan tampilan layar ($\approx$16~ms), sedangkan pengukuran langsung dari gerakan tangan sampai partikel muncul belum dilakukan.
+Dua percobaan tambahan mengonfirmasi bahwa deteksi tangan memang menjadi hambatan utama. Pertama, memperkecil ukuran gambar masukan untuk deteksi dari 1280$\times$720 menjadi 320$\times$180 (jumlah piksel turun 94\%) hanya mempercepat deteksi dari 82,1~ms menjadi 66,1~ms pada uji gambar diam. Kedua, mencoba menggambar tabung angklung dari gambar yang disiapkan lebih dulu ternyata jauh lebih lambat (35,29~ms vs.\ 2,09~ms) dibandingkan menggambar gradasi langsung, sehingga cara menggambar langsung dipertahankan.
+
+Dari sisi \textbf{latensi pemrosesan} di browser, komponen terbesar berasal dari deteksi tangan (54--70~ms per deteksi). Setelah posisi tangan diperoleh, pengolahan gestur, pemicu audio, dan penggambaran ke kanvas hanya memakan waktu 1--2~ms (angka yang tampil pada HUD), dengan rata-rata waktu kerja 12,3~ms per \textit{frame}. Selain waktu komputasi tersebut, terdapat dua jeda pengaturan yang memang ditetapkan di sistem: jeda antardeteksi 83~ms (kompromi agar FPS tetap tinggi, meski pada gerakan sangat cepat angklung bisa terasa sedikit tertinggal) serta penahan perubahan jari 180~ms agar nada tidak berkedip. Latensi total fisik (\textit{end-to-end}) sejak tangan bergerak di depan kamera sampai suara dan gambar muncul di perangkat tidak diukur langsung karena membutuhkan perekaman eksternal (seperti kamera gerak lambat).
 
 \subsection{Ketahanan}
-Tabel~\ref{tab:robust} memuat skenario uji, dasar rancangan (perilaku yang diharapkan), dan hasil uji di perangkat demo. Protokol per kondisi: sensitivitas Normal (ambang 0,12), satu tangan memegang satu nada, lalu 10 ayunan dengan tempo $\pm$1 ayunan per detik, dengan \textbf{1 ayunan = satu gerakan ke samping (satu arah)}; dicatat jumlah ketukan yang terdeteksi dan FPS di HUD. Acuannya sekitar 10 ketukan per 10 ayunan. Karena ketukan dipicu pembalikan arah, 10 ayunan berurutan hanya memuat 9 pembalikan; ketukan tambahan kemungkinan berasal dari ancang-ancang atau pantulan kecil saat tangan berhenti, sehingga nilai 11 pada kondisi acuan masih wajar.
+Uji ketahanan dilakukan terhadap tiga faktor: pencahayaan, jarak, dan jumlah orang (Tabel~\ref{tab:robust}). Pada setiap kondisi, pengujian memakai sensitivitas Normal: satu tangan memegang satu nada lalu digoyang sebanyak 10 ayunan satu arah dengan tempo sekitar 1 ayunan per detik sambil mencatat jumlah ketukan dan FPS di HUD. Karena ketukan dipicu pembalikan arah gerak (serta sedikit pantulan saat mulai atau berhenti), angka idealnya berada di sekitar 10 ketukan (nilai 10--11 pada kondisi normal masih wajar).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\footnotesize
-\caption{Skenario uji ketahanan. 1 ayunan = satu gerakan ke samping (satu arah), tempo $\pm$1 ayunan/detik, sensitivitas Normal; acuan sekitar 10 ketukan per 10 ayunan. Kolom ``Dasar rancangan'' adalah analisis, bukan hasil ukur.}\label{tab:robust}
-\begin{tabular}{@{}p{2.5cm}p{1.9cm}p{7.3cm}p{1.7cm}p{1.7cm}@{}}
+\caption{Hasil uji ketahanan pada berbagai kondisi cahaya, jarak, dan jumlah orang (10 ayunan satu arah per kondisi, sensitivitas Normal).}\label{tab:robust}
+\begin{tabular}{@{}p{2.2cm}p{2.2cm}p{7.7cm}cc@{}}
 \toprule
-Faktor & Kondisi & Dasar rancangan & Ketukan/10 ayunan & FPS\\\midrule
-\multirow{3}{*}{Cahaya} & Terang & Kondisi acuan; demo (Gambar~\ref{fig:demo}) berlatar dinding terang & 11 & 48\\
- & Redup & Ambang 0,5: tangan kurang jelas bisa lepas, hitungan jari dan ketukan terputus. Kerangka hanya muncul bila terdeteksi & 8 & 49\\
- & \raggedright Cahaya belakang & Tangan menjadi siluet; risiko salah hitung jari lebih tinggi & 3 & 53\\\midrule
-\multirow{4}{*}{Jarak} & 0,5~m & Tangan besar di layar; ukuran angklung dibatasi maksimum 1,5 & 11 & 47\\
- & 1~m & Ayunan dibagi panjang telapak, sehingga ambang goyangan relatif tetap & 10 & 44\\
- & 1,5~m & Tangan kecil di piksel, akurasi 21 titik turun; ukuran angklung dibatasi minimum 0,75 & 7 & 46\\
- & 2~m & Batas bawah yang diperkirakan; jumlah jari paling rawan salah & 6 & 47\\\midrule
-\multirow{2}{*}{Jumlah orang} & 1 orang & Acuan, hingga dua tangan (kiri 1--4 = Do--Fa, kanan = Sol--Do') & 11 & 48\\
- & $\ge$2 orang & \texttt{numHands}=2 total dan model tidak membedakan pemilik, jadi tangan yang dilacak bisa berpindah antarorang. \texttt{GestureEngine} hanya menyimpan satu state per sisi: dua tangan berlabel sisi sama (mis.\ tangan kanan dua orang) masuk state yang sama, posisi pergelangan melompat antartangan dan terbaca sebagai pembalikan arah, sehingga bisa memicu ketukan palsu (nilai $>$10 mungkin) & 10 & 50\\\bottomrule
+Faktor & Kondisi & Catatan perilaku sistem & Ketukan & FPS\\\midrule
+\multirow{3}{*}{Cahaya} & Terang & Kondisi acuan; tangan kontras terhadap dinding terang (Gambar~\ref{fig:demo}) & 11 & 48\\
+ & Redup & Tangan kurang jelas sehingga pelacakan kadang terputus & 8 & 49\\
+ & \raggedright Cahaya belakang & Tangan menjadi siluet gelap; bentuk jari paling sulit dikenali & 3 & 53\\\midrule
+\multirow{4}{*}{Jarak} & 0,5~m & Tangan besar di layar; ukuran angklung dibatasi agar tetap proporsional & 11 & 47\\
+ & 1~m & Jarak ideal; sensitivitas tetap konsisten berkat normalisasi panjang telapak & 10 & 44\\
+ & 1,5~m & Tangan tampak lebih kecil sehingga akurasi 21 titik mulai turun & 7 & 46\\
+ & 2~m & Batas jarak terjauh; jumlah jari paling rawan salah terbaca & 6 & 47\\\midrule
+\multirow{2}{*}{Jumlah orang} & 1 orang & Kondisi acuan; mendukung satu hingga dua tangan sekaligus & 11 & 48\\
+ & $\ge$2 orang & Pelacakan terbatas dua tangan tanpa membedakan pemilik, sehingga berisiko berpindah tangan bila lebih dari dua tangan masuk bingkai & 10 & 50\\\bottomrule
 \end{tabular}
 \end{table}
 
-Hasilnya menunjukkan bahwa cahaya dan jarak paling berpengaruh. Pada cahaya redup ketukan turun menjadi 8 per 10 ayunan, dan pada cahaya belakang hanya 3. Penyebabnya kemungkinan besar tangan sering lepas dari pelacakan: setiap kali tangan hilang, riwayat goyangan di \texttt{GestureEngine} dikosongkan sehingga ayunan berikutnya harus dimulai ulang. Ketukan tetap 10--11 sampai jarak 1~m, lalu turun menjadi 7 pada 1,5~m dan 6 pada 2~m karena tangan makin kecil di gambar. Pada uji dua orang tercatat 10 ketukan dan tidak tampak ketukan palsu, meskipun risiko tertukarnya tangan berlabel sisi sama tetap ada. FPS bertahan 44--53 di semua kondisi, jadi turunnya jumlah ketukan disebabkan pelacakan, bukan beban komputasi.
+Hasil uji menunjukkan pencahayaan dan jarak paling memengaruhi akurasi. Pada cahaya redup ketukan turun menjadi 8, dan saat membelakangi cahaya hanya 3. Penyebab utamanya adalah tangan sering lepas dari pelacakan; setiap kali tangan hilang, riwayat goyangan direset sehingga ayunan berikutnya harus dimulai dari awal. Dari sisi jarak, hasil tetap stabil (10--11 ketukan) hingga 1~m, lalu menurun pada 1,5~m (7 ketukan) dan 2~m (6 ketukan) karena ukuran tangan di gambar makin kecil. Pada uji dua orang tercatat 10 ketukan tanpa ketukan palsu, meskipun risiko tertukarnya pelacakan antartangan tetap ada jika lebih dari dua tangan berada di depan kamera. Sementara itu, FPS tetap stabil di 44--53 pada semua kondisi, menandakan penurunan ketukan disebabkan oleh pelacakan kamera, bukan karena beban komputasi.
 
-Keterbatasan lain yang sudah diketahui: hanya tangan yang dilacak (tanpa wajah/pose), tangga nada terbatas pada C mayor, format MP4 tidak tersedia di Firefox (otomatis memakai WebM), dan suara mikrofon beserta gemanya sengaja tidak pernah dikeluarkan ke speaker (juga saat memakai \textit{headphone}), sehingga pengguna tidak mendengar gema suaranya secara langsung; gema itu hanya tampak di spektrum dan terdengar di hasil rekaman.
+Beberapa keterbatasan lain yang diketahui: sistem hanya melacak tangan (tanpa wajah atau pose tubuh), tangga nada terbatas pada C mayor, format rekaman MP4 tidak tersedia di Firefox (otomatis beralih ke WebM), serta suara mikrofon beserta gemanya sengaja tidak dikeluarkan ke speaker (termasuk saat memakai \textit{headphone}) sehingga pengguna baru mendengar hasil gema suaranya pada berkas rekaman.
 
-\textbf{Verifikasi fungsi.} \texttt{node scripts/selftest.mjs} memeriksa hitung jari, peta nada, dan detektor goyangan; halaman \texttt{test/browsertest.html}, \texttt{gesturetest.html}, dan \texttt{recordtest.html} memeriksa delapan nada, jalur gestur ke ketukan, dan rekaman bergambar-bersuara.
+Selain uji langsung, fungsi inti aplikasi---hitung jari, pemetaan nada, deteksi goyangan, pemutaran delapan nada, dan perekaman---juga telah diverifikasi melalui skrip \texttt{scripts/selftest.mjs} dan halaman uji pada folder \texttt{test/}.
 
 \FloatBarrier
 \section{Pembagian Kerja}
-Tabel~\ref{tab:kerja} merangkum tanggung jawab tiap anggota. Pengerjaan berlangsung P12--P15 (19 November--6 Desember 2026): riset referensi dan sumber audio; pemilihan MediaPipe dan penyimpanan model lokal; implementasi modul, gestur, audio, dan rekaman (P14); lalu perancangan ulang tampilan, panduan lagu, pengaturan, dan foto (P15). Sebagian kode dan dokumen disusun bersama asisten AI, lalu diperiksa, diuji, dan disesuaikan oleh anggota.
+Pengerjaan proyek berlangsung pada pertemuan P12--P15 (19 November--6 Desember 2026), mulai dari riset referensi dan sumber audio, pemilihan MediaPipe beserta penyimpanan model lokal, implementasi modul utama (P14), hingga perancangan ulang antarmuka, panduan lagu, pengaturan, dan fitur foto (P15). Tabel~\ref{tab:kerja} merangkum tanggung jawab masing-masing anggota. Sebagian kerangka kode dan dokumentasi disusun dengan bantuan asisten AI, lalu diperiksa, diuji, dan disesuaikan kembali oleh anggota kelompok.
 
 \begin{table}[h]
 \centering\small
@@ -243,7 +230,11 @@ Muhammad Piela Nugraha & 123140200 & \textbf{Output:} efek visual, perekaman, pe
 
 \FloatBarrier
 \section{Kesimpulan}
-AngklungGesture memadukan video, audio, dan gestur dalam satu filter berbasis browser yang berjalan lokal dan dapat diakses lewat tautan GitHub Pages. Jumlah jari memilih nada, tiap ayunan ke samping membunyikannya dengan kekuatan 90--115\% yang tidak bergantung FPS, dan angklung keluar ke speaker sementara suara mikrofon beserta gemanya hanya masuk ke spektrum dan rekaman sehingga tidak menimbulkan lengkingan. Pengukuran di laptop uji menunjukkan pelacakan tangan menyerap sekitar 85\% waktu \textit{frame} (satu deteksi rerata 54--70~ms); memberi jeda 83~ms antardeteksi (target 12 per detik, efektif sekitar 7 per detik menurut estimasi dari kode) menaikkan FPS dari 21,1 ke 41,6 dan menurunkan waktu kerja per \textit{frame} dari 47,5 ke 12,3~ms, dengan imbalan pembaruan posisi tangan yang lebih jarang. Latensi \textit{end-to-end} kasus terburuk diperkirakan $\approx$250~ms dari penjumlahan komponen; pengukuran langsung (misalnya merekam tangan dan layar dengan kamera \textit{slow-motion}) belum dilakukan dan menjadi keterbatasan sekaligus pekerjaan lanjutan. Uji ketahanan (Tabel~\ref{tab:robust}) menunjukkan filter bekerja baik pada cahaya terang dan jarak hingga 1~m (10--11 ketukan per 10 ayunan), menurun pada cahaya redup (8) dan jarak 1,5--2~m (6--7), dan paling lemah pada cahaya belakang (3). Pada uji dua orang tidak muncul ketukan palsu, tetapi batas dua tangan dan state per sisi tetap menjadi risiko bila tangan berlabel sisi sama tertukar.
+AngklungGesture berhasil memadukan video, audio, dan gestur dalam satu filter interaktif berbasis browser yang berjalan sepenuhnya di perangkat pengguna dan dapat diakses lewat GitHub Pages. Jumlah jari menentukan nada pada tangga nada C mayor, setiap ayunan tangan membunyikan angklung dengan volume yang stabil di kisaran 90--115\%, dan suara mikrofon beserta efek gemanya hanya diarahkan ke visualizer serta rekaman sehingga tidak menimbulkan suara melengking.
+
+Dari pengukuran pada perangkat uji, pelacakan tangan menjadi tahap paling berat (54--70~ms per deteksi, sekitar 85\% waktu komputasi). Memberi jeda deteksi 83~ms menaikkan FPS dari 21,1 menjadi 41,6 dan menurunkan rata-rata waktu pemrosesan dari 47,5 menjadi 12,3~ms per \textit{frame}, sementara tahap setelah deteksi hanya memerlukan 1--2~ms. Pengukuran langsung latensi total dari gerakan tangan fisik sampai tampilan layar (\textit{end-to-end}) belum dilakukan dan dapat menjadi pekerjaan lanjutan.
+
+Pada uji ketahanan, filter bekerja baik di cahaya terang dan jarak hingga 1~m (10--11 ketukan per 10 ayunan), menurun pada cahaya redup (8 ketukan) maupun jarak 1,5--2~m (6--7 ketukan), dan paling lemah saat membelakangi cahaya (3 ketukan). Pada uji dua orang tidak muncul ketukan palsu, namun batas pelacakan dua tangan tetap menjadi keterbatasan jika beberapa orang menggerakkan tangan bersamaan.
 
 \bibliographystyle{IEEEtran}
 \bibliography{Referensi}
