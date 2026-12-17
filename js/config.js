@@ -96,14 +96,9 @@ export const CONFIG = {
     reverbMix: 0.32,
     /** Panjang ekor reverb (detik). */
     reverbSec: 1.8,
-    /**
-     * Dengar suara sendiri. Bawaannya MATI karena mikrofon yang dikirim ke
-     * speaker menimbulkan lengkingan (feedback). Nyalakan hanya dengan headphone.
-     */
-    monitorMic: false,
     /** Mikrofon aktif untuk menangkap vokal (gema + visualizer). */
     micEnabled: true,
-    /** Penguatan mikrofon sebelum analyser dan rekaman. */
+    /** Penguatan mikrofon sebelum analyser dan rekaman (mikrofon tidak pernah ke speaker). */
     micGain: 1.0,
   },
 

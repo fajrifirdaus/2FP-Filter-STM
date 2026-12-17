@@ -12,15 +12,19 @@
  *
  * Grafik audio:
  *
- *   ketukan angklung -> voice -> gainKetuk -> +----> master -> limiter -> speaker
- *                                          \--> reverbSend -> convolver -/
- *                                                         \----> perekam
- *   mikrofon -> micGain -> analyser (hanya ukur)
- *                       \-> convolver (gema)
- *                       \-> perekam (suara asli, sinkron dengan gambar)
+ *   ketukan angklung -> voice -> +--> master ----> limiter -+-> speaker
+ *                                \--> convolver -/          +-> perekam
+ *                                                           \-> analyser (spektrum)
  *
- * Mikrofon TIDAK disambungkan ke speaker secara bawaan. Menyambungkannya
- * berisiko lengkingan (feedback) kalau memakai speaker laptop.
+ *   mikrofon -> micGain -+------------------------------> micBus -+-> perekam
+ *                        |                                         \-> analyser (spektrum)
+ *                        +-> micReverbSend -> micConvolver -> micWet -/
+ *                        \-> micAnalyser (hanya RMS mikrofon)
+ *
+ * Mikrofon, termasuk gemanya, SAMA SEKALI TIDAK menuju speaker: gema mikrofon
+ * memakai convolver sendiri (micConvolver) yang tidak tersambung ke limiter
+ * angklung. Menyambungkannya ke speaker berisiko lengkingan (feedback) kalau
+ * memakai speaker laptop.
  */
 
 import { CONFIG, NOTE_FILES } from './config.js';
@@ -40,7 +44,10 @@ export class AudioFx {
     this.wetGain = null;
     this.dryGain = null;
     this.recordDest = null;
+    /** Analyser spektrum: campuran angklung + mikrofon (beserta gemanya). */
     this.analyser = null;
+    /** Analyser khusus mikrofon, hanya untuk tingkat RMS vokal. */
+    this.micAnalyser = null;
     this.spectrumData = new Uint8Array(1024);
     this.timeData = new Float32Array(2048);
     /** @type {Map<number, AudioBuffer>} indeks nada 0..7 -> buffer. */
@@ -49,6 +56,9 @@ export class AudioFx {
     this.micTrack = null;
     this.micGain = null;
     this.micReverbSend = null;
+    this.micConvolver = null;
+    this.micWet = null;
+    this.micBus = null;
     this.micEnabled = CONFIG.audio.micEnabled !== false;
     this.mode = 'synth';
     this.lastNoteAt = 0;
@@ -97,6 +107,15 @@ export class AudioFx {
     // destination dan ke perekam hanya dibuat kalau objeknya ada.
     if (ctx.destination) this.limiter.connect(ctx.destination);
     if (this.recordDest) this.limiter.connect(this.recordDest);
+
+    // Analyser spektrum dibuat sekali di sini supaya batang visualizer ikut
+    // bergerak oleh nada angklung, bahkan tanpa mikrofon. Mikrofon menyusul
+    // masuk ke analyser yang sama lewat attachMic().
+    this.analyser = ctx.createAnalyser();
+    this.analyser.fftSize = 2048;
+    this.analyser.smoothingTimeConstant = 0.75;
+    this.spectrumData = new Uint8Array(this.analyser.frequencyBinCount);
+    this.limiter.connect(this.analyser);
 
     await this.loadSamples();
     return ctx;
@@ -150,7 +169,8 @@ export class AudioFx {
   }
 
   /**
-   * Menyambungkan suara mikrofon ke analyser dan jalur rekaman.
+   * Menyambungkan suara mikrofon (asli + gema) ke analyser spektrum dan jalur
+   * rekaman. Tidak ada satu pun cabang mikrofon yang menuju speaker.
    * @param {MediaStream} stream Aliran yang sudah berisi audio.
    */
   attachMic(stream) {
@@ -164,20 +184,33 @@ export class AudioFx {
     this.micGain = this.ctx.createGain();
     this.micGain.gain.value = this.micEnabled ? CONFIG.audio.micGain : 0;
 
-    this.analyser = this.ctx.createAnalyser();
-    this.analyser.fftSize = 2048;
-    this.analyser.smoothingTimeConstant = 0.75;
-    this.spectrumData = new Uint8Array(this.analyser.frequencyBinCount);
-    this.timeData = new Float32Array(this.analyser.fftSize);
+    this.micAnalyser = this.ctx.createAnalyser();
+    this.micAnalyser.fftSize = 2048;
+    this.timeData = new Float32Array(this.micAnalyser.fftSize);
 
+    // Bus mikrofon = suara asli + gema. Bus ini hanya menuju perekam dan
+    // analyser spektrum, TIDAK ke limiter/speaker.
+    this.micBus = this.ctx.createGain();
+    this.micBus.gain.value = 1;
+
+    // Gema mikrofon memakai convolver sendiri. Convolver angklung tersambung
+    // ke speaker, jadi kalau dipakai bersama, gema vokal ikut keluar speaker.
     this.micReverbSend = this.ctx.createGain();
     this.micReverbSend.gain.value = CONFIG.audio.reverbMix * 0.8;
+    this.micConvolver = this.ctx.createConvolver();
+    this.micConvolver.buffer = this.convolver.buffer;
+    this.micWet = this.ctx.createGain();
+    this.micWet.gain.value = CONFIG.audio.reverbMix;
 
     this.micSource.connect(this.micGain);
-    this.micGain.connect(this.analyser);       // hanya untuk mengukur
-    if (this.recordDest) this.micGain.connect(this.recordDest); // suara asli ikut terekam
-    this.micGain.connect(this.micReverbSend).connect(this.convolver);
-    if (CONFIG.audio.monitorMic) this.micGain.connect(this.master);
+    this.micGain.connect(this.micAnalyser);   // RMS vokal untuk aura visualizer
+    this.micGain.connect(this.micBus);        // suara asli
+    this.micGain.connect(this.micReverbSend)
+      .connect(this.micConvolver)
+      .connect(this.micWet)
+      .connect(this.micBus);                  // gema
+    if (this.recordDest) this.micBus.connect(this.recordDest);
+    if (this.analyser) this.micBus.connect(this.analyser);
   }
 
   detachMic() {
@@ -185,6 +218,9 @@ export class AudioFx {
       this.micSource?.disconnect();
       this.micGain?.disconnect();
       this.micReverbSend?.disconnect();
+      this.micConvolver?.disconnect();
+      this.micWet?.disconnect();
+      this.micBus?.disconnect();
     } catch (_) {
       /* pembersihan saja */
     }
@@ -192,7 +228,10 @@ export class AudioFx {
     this.micTrack = null;
     this.micGain = null;
     this.micReverbSend = null;
-    this.analyser = null;
+    this.micConvolver = null;
+    this.micWet = null;
+    this.micBus = null;
+    this.micAnalyser = null;
   }
 
   /**
@@ -224,17 +263,21 @@ export class AudioFx {
 
   /** Tingkat kekerasan suara mikrofon 0..1 (RMS), untuk menggerakkan visualizer. */
   micLevel() {
-    if (!this.analyser || !this.micEnabled) return 0;
-    this.analyser.getFloatTimeDomainData(this.timeData);
+    if (!this.micAnalyser || !this.micEnabled) return 0;
+    this.micAnalyser.getFloatTimeDomainData(this.timeData);
     let sum = 0;
     for (let i = 0; i < this.timeData.length; i += 1) sum += this.timeData[i] * this.timeData[i];
     const rms = Math.sqrt(sum / this.timeData.length);
     return Math.min(1, rms * 3.2);
   }
 
-  /** Data spektrum 0..255 per bin frekuensi (untuk batang visualizer). */
+  /**
+   * Data spektrum 0..255 per bin frekuensi (untuk batang visualizer).
+   * Berisi campuran angklung + mikrofon, jadi tetap bergerak walau mikrofon
+   * dimatikan (saat itu gain mikrofon sudah nol, tinggal angklung).
+   */
   spectrum() {
-    if (!this.analyser || !this.micEnabled) return null;
+    if (!this.analyser) return null;
     this.analyser.getByteFrequencyData(this.spectrumData);
     return this.spectrumData;
   }
